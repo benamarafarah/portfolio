@@ -1,0 +1,3244 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Portfolio d'Apprentissage — Lina Ben Amara · Environnement Numérique</title>
+  <meta name="description" content="Portfolio interactif de Lina Ben Amara en Environnement Numérique (Semestre 1, 2026/2027, ISET'Com).">
+  
+  <!-- Polices Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Instrument+Sans:ital,wght@0,400..700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap">
+
+  <style>
+    /* ==========================================================================
+       1. VARIABLES & DESIGN TOKENS (THÈMES SOMBRE & CLAIR)
+       ========================================================================== */
+    :root {
+      --bg: #090b10;
+      --bg-alt: #0f121a;
+      --surface: rgba(20, 25, 36, 0.72);
+      --surface-solid: #141924;
+      --surface-hover: rgba(30, 38, 54, 0.9);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #f3f5f9;
+      --text-muted: #98a2b3;
+      --text-dim: #667085;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --accent-3: #34d399;
+      --accent-warn: #fbbf24;
+      --accent-danger: #f87171;
+      --accent-glow: rgba(56, 189, 248, 0.25);
+      --shadow-lg: 0 24px 60px -15px rgba(0, 0, 0, 0.65);
+      --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+      --font-sans: 'Instrument Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --radius-sm: 10px;
+      --radius-md: 18px;
+      --radius-lg: 26px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="light"] {
+      --bg: #f6f8fc;
+      --bg-alt: #edf1f8;
+      --surface: rgba(255, 255, 255, 0.82);
+      --surface-solid: #ffffff;
+      --surface-hover: #ffffff;
+      --border: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --accent-3: #059669;
+      --accent-warn: #d97706;
+      --accent-danger: #dc2626;
+      --accent-glow: rgba(2, 132, 199, 0.18);
+      --shadow-lg: 0 24px 50px -15px rgba(15, 23, 42, 0.12);
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      transition: background-color 0.4s var(--ease-out), color 0.4s var(--ease-out);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+      background: var(--accent);
+      color: #06101a;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    .wrap {
+      width: min(1240px, 92vw);
+      margin-inline: auto;
+    }
+
+    /* ==========================================================================
+       3. CANVAS ARRIÈRE-PLAN & CURSEUR PERSONNALISÉ
+       ========================================================================== */
+    #bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.75;
+    }
+
+    .cur-ring, .cur-dot {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: opacity 0.25s ease, width 0.3s var(--ease-out), height 0.3s var(--ease-out), background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .cur-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+    }
+
+    .cur-ring {
+      width: 36px;
+      height: 36px;
+      border: 1.5px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+    }
+
+    .cur-ring.is-hover {
+      width: 64px;
+      height: 64px;
+      background: var(--accent-glow);
+      border-color: var(--accent);
+    }
+
+    .cur-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .cur-ring.has-label .cur-label {
+      opacity: 1;
+    }
+
+    @media (hover: none), (max-width: 768px) {
+      .cur-ring, .cur-dot { display: none !important; }
+    }
+
+    /* ==========================================================================
+       4. PRELOADER ANIMÉ
+       ========================================================================== */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: #07090e;
+      color: #f3f5f9;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(1.5rem, 4vw, 3rem);
+      transition: transform 0.85s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.6s ease;
+    }
+
+    #preloader.is-done {
+      transform: translateY(-100%);
+      pointer-events: none;
+    }
+
+    .pl-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #98a2b3;
+    }
+
+    .pl-name {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 7vw, 6.2rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      background: linear-gradient(120deg, #ffffff 15%, #38bdf8 55%, #818cf8 95%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .pl-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .pl-count {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .pl-count i {
+      font-style: normal;
+      font-size: 0.45em;
+      color: #38bdf8;
+      margin-left: 4px;
+    }
+
+    .pl-bar {
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .pl-bar span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #818cf8, #34d399);
+      transition: width 0.12s linear;
+    }
+
+    /* ==========================================================================
+       5. HEADER & NAVIGATION
+       ========================================================================== */
+    .hdr {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: color-mix(in srgb, var(--bg) 78%, transparent);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.3s ease;
+    }
+
+    .hdr-in {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--text);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .logo-mark {
+      display: inline-grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      box-shadow: 0 6px 20px var(--accent-glow);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .nav a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 0.5rem 0.95rem;
+      border-radius: 99px;
+      transition: color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .nav a:hover, .nav a.active {
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .hdr-act {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.25s var(--ease-out), border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .menu-btn {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .menu-btn span {
+      width: 18px;
+      height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+      transition: transform 0.3s ease;
+    }
+
+    .progress {
+      height: 2.5px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-3));
+    }
+
+    @media (max-width: 860px) {
+      .menu-btn { display: inline-flex; }
+      .nav {
+        position: fixed;
+        top: 72px;
+        left: 4vw;
+        right: 4vw;
+        flex-direction: column;
+        background: var(--surface-solid);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-md);
+        padding: 1rem;
+        box-shadow: var(--shadow-lg);
+        opacity: 0;
+        transform: translateY(-10px);
+        pointer-events: none;
+        transition: opacity 0.25s ease, transform 0.25s ease;
+      }
+      .nav.open {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+      .nav a { width: 100%; text-align: center; padding: 0.75rem; }
+    }
+
+    /* ==========================================================================
+       6. HERO SECTION
+       ========================================================================== */
+    main {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero {
+      padding-top: clamp(7rem, 13vw, 10rem);
+      padding-bottom: 2rem;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+      padding: 0.42rem 0.9rem;
+      border-radius: 99px;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-name {
+      font-family: var(--font-display);
+      font-size: clamp(3.1rem, 8.5vw, 7.2rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 0.98;
+      margin-bottom: 2.2rem;
+      background: linear-gradient(135deg, var(--text) 35%, var(--accent) 85%, var(--accent-2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: clamp(1.5rem, 4vw, 3.5rem);
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .hero-grid { grid-template-columns: 1fr; }
+    }
+
+    .hero-lead {
+      font-size: clamp(1.08rem, 1.5vw, 1.28rem);
+      color: var(--text-muted);
+      max-width: 60ch;
+      margin-bottom: 2rem;
+    }
+
+    .hero-lead strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      margin-bottom: 2rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.88rem 1.45rem;
+      border-radius: 14px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.28s var(--ease-out), box-shadow 0.28s ease, background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .btn-solid {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff;
+      box-shadow: 0 12px 30px -8px var(--accent-glow);
+    }
+
+    .btn-solid:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 36px -6px var(--accent-glow);
+    }
+
+    .btn-line {
+      background: var(--surface);
+      border-color: var(--border-strong);
+      color: var(--text);
+      backdrop-filter: blur(12px);
+    }
+
+    .btn-line:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    /* Fiche Étudiante */
+    .fiche {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 1.65rem;
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .fiche::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-3));
+    }
+
+    .fiche-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding-bottom: 1rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .blip {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-3);
+      box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6);
+      animation: pulseBlip 2s infinite;
+    }
+
+    @keyframes pulseBlip {
+      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+      70% { box-shadow: 0 0 0 9px rgba(52, 211, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+
+    .fiche dl {
+      display: grid;
+      gap: 0.72rem;
+    }
+
+    .fiche dl div {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      font-size: 0.92rem;
+    }
+
+    .fiche dt {
+      color: var(--text-muted);
+    }
+
+    .fiche dd {
+      font-weight: 600;
+      text-align: right;
+      color: var(--text);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-top: 1.35rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .stats div {
+      background: color-mix(in srgb, var(--bg) 55%, transparent);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.6rem;
+      text-align: center;
+    }
+
+    .stats b {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .stats b small {
+      font-size: 0.65em;
+      margin-left: 2px;
+    }
+
+    .stats span {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    /* Marquee */
+    .marquee {
+      margin-top: clamp(3rem, 6vw, 4.5rem);
+      padding: 1.05rem 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface) 60%, transparent);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .marquee-track {
+      display: flex;
+      align-items: center;
+      gap: 1.75rem;
+      white-space: nowrap;
+      animation: marqueeScroll 32s linear infinite;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .marquee:hover .marquee-track {
+      animation-play-state: paused;
+    }
+
+    .marquee-track i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ==========================================================================
+       7. SECTIONS & TITRES
+       ========================================================================== */
+    .sec {
+      padding: clamp(4.5rem, 8vw, 7rem) 0;
+    }
+
+    .sec-alt {
+      background: var(--bg-alt);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sec-head {
+      margin-bottom: clamp(2rem, 4vw, 3.2rem);
+      max-width: 760px;
+    }
+
+    .sec-head h2 {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4.2vw, 3.3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      margin-bottom: 0.75rem;
+    }
+
+    .sec-sub {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    /* ==========================================================================
+       8. DIAGRAMME ARCHITECTURAL INTERACTIF (CARTE MENTALE DU SEMESTRE)
+       ========================================================================== */
+    .arch-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: clamp(1rem, 2.5vw, 2rem);
+      box-shadow: var(--shadow-lg);
+      backdrop-filter: blur(16px);
+    }
+
+    .arch-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .arch-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .arch-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .arch-legend i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .arch-stage {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      border-radius: var(--radius-md);
+      background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 72%);
+    }
+
+    .arch-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      min-height: 360px;
+    }
+
+    .arch-link {
+      fill: none;
+      stroke: var(--border-strong);
+      stroke-width: 2;
+      stroke-dasharray: 6 6;
+      animation: dashFlow 24s linear infinite;
+      transition: stroke 0.3s ease, stroke-width 0.3s ease, opacity 0.3s ease;
+    }
+
+    .arch-link.active {
+      stroke: var(--accent);
+      stroke-width: 3;
+      stroke-dasharray: none;
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -240; }
+    }
+
+    .arch-node {
+      cursor: pointer;
+      transition: transform 0.3s var(--ease-out);
+    }
+
+    .arch-node:hover circle.node-halo {
+      r: 36;
+      opacity: 0.35;
+    }
+
+    .arch-info-bar {
+      margin-top: 1.25rem;
+      padding: 1.1rem 1.35rem;
+      border-radius: var(--radius-md);
+      background: color-mix(in srgb, var(--bg) 65%, transparent);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .arch-info-text h3 {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .arch-info-text p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       9. FILTRES & GRILLE DES 7 COURS
+       ========================================================================== */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .filter-btn {
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.58rem 1.1rem;
+      border-radius: 99px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.25s var(--ease-out);
+    }
+
+    .filter-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #05111d;
+      border-color: var(--accent);
+      box-shadow: 0 8px 22px -6px var(--accent-glow);
+    }
+
+    .count {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 1.75rem;
+    }
+
+    .grid {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.25rem;
+      backdrop-filter: blur(14px);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.35s var(--ease-out), border-color 0.3s ease, box-shadow 0.35s ease;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.45), rgba(129, 140, 248, 0.2), transparent 60%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: var(--accent);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .card:hover::after {
+      opacity: 1;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card-num {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+      padding: 0.28rem 0.68rem;
+      border-radius: 8px;
+    }
+
+    .card-pix {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 0.22rem 0.6rem;
+      border-radius: 99px;
+    }
+
+    .card-illustration {
+      width: 100%;
+      height: 148px;
+      border-radius: var(--radius-md);
+      background: color-mix(in srgb, var(--bg) 70%, transparent);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem;
+      overflow: hidden;
+    }
+
+    .card-illustration svg {
+      width: 100%;
+      height: 100%;
+      transition: transform 0.45s var(--ease-out);
+    }
+
+    .card:hover .card-illustration svg {
+      transform: scale(1.04);
+    }
+
+    .card-body h3 {
+      font-family: var(--font-display);
+      font-size: 1.32rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 0.55rem;
+    }
+
+    .card-body p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.9rem;
+    }
+
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 0.22rem 0.55rem;
+      border-radius: 6px;
+      background: color-mix(in srgb, var(--text) 6%, transparent);
+      color: var(--text-muted);
+    }
+
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 0.95rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .card-foot span.arrow {
+      transition: transform 0.25s var(--ease-out);
+    }
+
+    .card:hover .card-foot span.arrow {
+      transform: translateX(4px);
+    }
+
+    /* ==========================================================================
+       10. STUDIO INTERACTIF (3 OUTILS : PROMPT, TYPO/SPAM, QUIZ 20/20)
+       ========================================================================== */
+    .studio-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .studio-tab {
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 0.72rem 1.25rem;
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      transition: all 0.25s var(--ease-out);
+    }
+
+    .studio-tab:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .studio-tab.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 10px 25px -8px var(--accent-glow);
+    }
+
+    .studio-panel {
+      display: none;
+    }
+
+    .studio-panel.active {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.75rem;
+      animation: fadeIn 0.35s ease;
+    }
+
+    @media (max-width: 900px) {
+      .studio-panel.active { grid-template-columns: 1fr; }
+    }
+
+    .studio-card {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .studio-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.32rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .typo-issue {
+      padding: 0.72rem 0.95rem;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--accent-warn) 12%, transparent);
+      border-left: 3px solid var(--accent-warn);
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+
+    .typo-ok {
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--accent-3) 14%, transparent);
+      border-left: 3px solid var(--accent-3);
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+
+    .spam-email-box {
+      background: color-mix(in srgb, var(--bg) 80%, transparent);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+      font-size: 0.88rem;
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .spam-flag {
+      display: inline-block;
+      padding: 0.12rem 0.45rem;
+      border-radius: 6px;
+      background: color-mix(in srgb, var(--accent-danger) 20%, transparent);
+      border: 1px dashed var(--accent-danger);
+      color: var(--accent-danger);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.38rem;
+    }
+
+    .form-group label {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.72rem 0.95rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: color-mix(in srgb, var(--bg) 75%, transparent);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      transition: border-color 0.25s ease;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* Diagnostic Quiz / Comparateur */
+    .quiz-box {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .quiz-q {
+      font-weight: 600;
+      font-size: 1.02rem;
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      background: color-mix(in srgb, var(--bg) 65%, transparent);
+      border: 1px solid var(--border);
+    }
+
+    .quiz-opts {
+      display: grid;
+      gap: 0.6rem;
+    }
+
+    .quiz-opt {
+      text-align: left;
+      padding: 0.82rem 1rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--accent);
+      background: var(--surface-hover);
+    }
+
+    .quiz-opt.correct {
+      border-color: var(--accent-3);
+      background: color-mix(in srgb, var(--accent-3) 18%, transparent);
+    }
+
+    .quiz-opt.wrong {
+      border-color: var(--accent-danger);
+      background: color-mix(in srgb, var(--accent-danger) 18%, transparent);
+    }
+
+    .quiz-feedback {
+      font-size: 0.88rem;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+      border-left: 3px solid var(--accent);
+      display: none;
+    }
+
+    /* ==========================================================================
+       11. CHRONOLOGIE DU SEMESTRE 1
+       ========================================================================== */
+    .tl {
+      list-style: none;
+      position: relative;
+      display: grid;
+      gap: 1.25rem;
+      padding-left: 2.2rem;
+    }
+
+    .tl-line {
+      position: absolute;
+      left: 0.65rem;
+      top: 0.5rem;
+      bottom: 0.5rem;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent), var(--accent-2), var(--accent-3));
+      border-radius: 2px;
+    }
+
+    .tl-item {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.2rem 1.45rem;
+      cursor: pointer;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      transition: transform 0.28s var(--ease-out), border-color 0.28s ease;
+    }
+
+    .tl-item:hover {
+      transform: translateX(6px);
+      border-color: var(--accent);
+    }
+
+    .tl-item::before {
+      content: "";
+      position: absolute;
+      left: -1.92rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 3px solid var(--accent);
+      transition: background 0.25s ease, transform 0.25s ease;
+    }
+
+    .tl-item:hover::before {
+      background: var(--accent);
+      transform: translateY(-50%) scale(1.25);
+    }
+
+    .tl-date {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent);
+    }
+
+    .tl-title {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       12. MATRICE DE COMPÉTENCES PIX
+       ========================================================================== */
+    .skills {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+      gap: 1.15rem;
+    }
+
+    .skill-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      cursor: pointer;
+      transition: all 0.3s var(--ease-out);
+    }
+
+    .skill-card:hover {
+      border-color: var(--accent-2);
+      transform: translateY(-4px);
+    }
+
+    .skill-code {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent-2);
+      margin-bottom: 0.4rem;
+      display: block;
+    }
+
+    .skill-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.12rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .skill-card p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-bottom: 0.85rem;
+    }
+
+    .skill-courses {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .skill-pill {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      background: color-mix(in srgb, var(--accent-2) 15%, transparent);
+      color: var(--text);
+    }
+
+    /* ==========================================================================
+       13. MODALE DÉTAILLÉE DE COURS (AVEC SCHÉMAS INTERACTIFS)
+       ========================================================================== */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: grid;
+      place-items: center;
+      padding: clamp(0.75rem, 3vw, 2rem);
+    }
+
+    .modal[hidden] {
+      display: none;
+    }
+
+    .modal-scrim {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 14, 0.78);
+      backdrop-filter: blur(10px);
+      animation: fadeIn 0.25s ease;
+    }
+
+    .modal-panel {
+      position: relative;
+      z-index: 2;
+      width: min(920px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: clamp(1.35rem, 3.5vw, 2.5rem);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75);
+      animation: modalUp 0.35s var(--ease-out);
+    }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes modalUp {
+      from { opacity: 0; transform: translateY(24px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-close {
+      position: sticky;
+      top: 0;
+      float: right;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-solid);
+      color: var(--text);
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      z-index: 5;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .modal-close:hover {
+      border-color: var(--accent-danger);
+      color: var(--accent-danger);
+      transform: rotate(90deg);
+    }
+
+    .m-header {
+      margin-bottom: 1.5rem;
+      padding-right: 3rem;
+    }
+
+    .m-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+    }
+
+    .m-badge {
+      padding: 0.28rem 0.7rem;
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--accent) 15%, transparent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .m-header h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.65rem, 3.2vw, 2.35rem);
+      line-height: 1.12;
+      margin-bottom: 0.5rem;
+    }
+
+    .m-diagram-box {
+      background: color-mix(in srgb, var(--bg) 75%, transparent);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .m-diagram-caption {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.75rem;
+      text-align: center;
+    }
+
+    .m-sections {
+      display: grid;
+      gap: 1.35rem;
+    }
+
+    .m-block {
+      background: color-mix(in srgb, var(--bg) 45%, transparent);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+    }
+
+    .m-block h4 {
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      color: var(--accent);
+      margin-bottom: 0.65rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .m-block ul {
+      padding-left: 1.2rem;
+      display: grid;
+      gap: 0.45rem;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    .m-block li strong {
+      color: var(--text);
+    }
+
+    .m-takeaway {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, transparent), color-mix(in srgb, var(--accent-2) 14%, transparent));
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+      border-radius: var(--radius-md);
+      padding: 1.2rem 1.35rem;
+      font-size: 0.95rem;
+    }
+
+    .m-takeaway strong {
+      color: var(--accent);
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.3rem;
+    }
+
+    /* ==========================================================================
+       14. FOOTER & ANIMATIONS D'APPARITION
+       ========================================================================== */
+    .foot {
+      border-top: 1px solid var(--border);
+      padding: clamp(3rem, 6vw, 4.5rem) 0;
+      background: var(--bg-alt);
+    }
+
+    .foot-big {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.25rem;
+    }
+
+    .foot-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .foot-row a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    [data-reveal] {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out);
+      transition-delay: var(--d, 0s);
+    }
+
+    [data-reveal].is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fond animé interactif (Réseau neuronal / particules connectées) -->
+  <canvas id="bg" aria-hidden="true"></canvas>
+
+  <!-- Curseur personnalisé -->
+  <div class="cur-ring" id="curRing" aria-hidden="true"><span class="cur-label" id="curLabel"></span></div>
+  <div class="cur-dot" id="curDot" aria-hidden="true"></div>
+
+  <!-- Écran de chargement (Preloader) -->
+  <div id="preloader" aria-hidden="true">
+    <div class="pl-top mono">
+      <span>ISET'Com · Semestre 1</span>
+      <span>Environnement Numérique</span>
+    </div>
+    <div class="pl-name">Lina Ben Amara</div>
+    <div class="pl-bottom">
+      <div class="pl-count"><span id="plNum">0</span><i>%</i></div>
+      <div class="pl-bar"><span id="plBar"></span></div>
+    </div>
+  </div>
+
+  <!-- En-tête fixe -->
+  <header class="hdr" id="hdr">
+    <div class="wrap hdr-in">
+      <a class="logo" href="#top" data-magnetic aria-label="Retour en haut">
+        <span class="logo-mark">LBA</span>
+        <span class="logo-t">Lina Ben Amara</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Navigation principale">
+        <a href="#profil" data-magnetic>Profil</a>
+        <a href="#architecture" data-magnetic>Carte Mentale</a>
+        <a href="#cours" data-magnetic>Les 9 Cours</a>
+        <a href="#studio" data-magnetic>Atelier Pratique</a>
+        <a href="#chrono" data-magnetic>Parcours S1</a>
+      </nav>
+
+      <div class="hdr-act">
+        <button type="button" id="themeBtn" class="icon-btn" aria-label="Changer de thème clair ou sombre" data-magnetic title="Mode Clair / Sombre">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.2"/>
+            <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>
+          </svg>
+        </button>
+        <button type="button" id="menuBtn" class="icon-btn menu-btn" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="nav">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <div class="progress" id="progress"></div>
+  </header>
+
+  <main id="top">
+    <!-- ============ HERO ============ -->
+    <section class="hero" aria-labelledby="heroName">
+      <div class="wrap">
+        <p class="eyebrow mono" data-reveal>Portfolio d'apprentissage · Environnement Numérique · Semestre 1</p>
+        <h1 class="hero-name" id="heroName">Lina Ben Amara</h1>
+      </div>
+
+      <div class="wrap hero-grid">
+        <div class="hero-main">
+          <p class="hero-lead" data-reveal style="--d:.12s">
+            Synthèse interactive et structurée de mes apprentissages du <strong>premier semestre</strong> en <strong>Environnement Numérique</strong> : communication professionnelle et filtrage anti-spam, diagnostic système et périphériques, stockage, <strong>réseaux informatiques (PAN, LAN, WAN) et protocoles HTTP/HTTPS</strong>, cybersécurité, <strong>normes typographiques et mise en forme d'un rapport de stage sur Word</strong>, jusqu'à l'<strong>Intelligence Artificielle</strong>.
+          </p>
+          <div class="hero-cta" data-reveal style="--d:.22s">
+            <a class="btn btn-solid" href="#cours" data-magnetic data-cursor="Explorer">Explorer les 9 cours <span aria-hidden="true">→</span></a>
+            <a class="btn btn-line" href="#architecture" data-magnetic data-cursor="Diagramme">Voir la carte mentale</a>
+          </div>
+        </div>
+
+        <aside class="fiche" id="profil" data-reveal style="--d:.28s" aria-label="Fiche d'identité du portfolio">
+          <div class="fiche-head mono">
+            <span>Fiche d'identité · Semestre 1</span>
+            <span class="blip" title="Portfolio actif"></span>
+          </div>
+          <dl>
+            <div><dt>Étudiante</dt><dd>Lina Ben Amara</dd></div>
+            <div><dt>Matière</dt><dd>Environnement Numérique</dd></div>
+            <div><dt>Semestre</dt><dd>Semestre 1</dd></div>
+            <div><dt>Établissement</dt><dd>ISET'Com</dd></div>
+            <div><dt>Année universitaire</dt><dd>2026 / 2027</dd></div>
+            <div><dt>Professeure</dt><dd>Mme Dorra Laabidi</dd></div>
+          </dl>
+          <div class="stats">
+            <div><b data-count="9">9</b><span>chapitres</span></div>
+            <div><b data-count="5">5</b><span>domaines clés</span></div>
+            <div><b>S1</b><span>2026/2027</span></div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Bandeau défilant -->
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <span>01 · Email Pro & Filtrage Anti-Spam</span><i></i>
+          <span>02 · Gestionnaire des Tâches (CPU/RAM)</span><i></i>
+          <span>03 · Gestionnaire des Périphériques & Pilotes</span><i></i>
+          <span>04 · Disque Dur (HDD vs SSD) & Sauvegarde 3-2-1</span><i></i>
+          <span>05 · Réseaux PAN, LAN, WAN & HTTP/HTTPS</span><i></i>
+          <span>06 · Sécurité des Données & Cybersécurité</span><i></i>
+          <span>07 · Normes Typographiques & Rapport Word</span><i></i>
+          <span>08 · Intelligence Artificielle (IA)</span><i></i>
+          <span>09 · Prompt Engineering (Méthode R.C.T.F.C)</span><i></i>
+          <!-- Duplication pour boucle infinie -->
+          <span>01 · Email Pro & Filtrage Anti-Spam</span><i></i>
+          <span>02 · Gestionnaire des Tâches (CPU/RAM)</span><i></i>
+          <span>03 · Gestionnaire des Périphériques & Pilotes</span><i></i>
+          <span>04 · Disque Dur (HDD vs SSD) & Sauvegarde 3-2-1</span><i></i>
+          <span>05 · Réseaux PAN, LAN, WAN & HTTP/HTTPS</span><i></i>
+          <span>06 · Sécurité des Données & Cybersécurité</span><i></i>
+          <span>07 · Normes Typographiques & Rapport Word</span><i></i>
+          <span>08 · Intelligence Artificielle (IA)</span><i></i>
+          <span>09 · Prompt Engineering (Méthode R.C.T.F.C)</span><i></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ARCHITECTURE INTERACTIVE (DIAGRAMME CRÉATIF 9 COURS) ============ -->
+    <section class="sec sec-alt" id="architecture" aria-labelledby="archTitle">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow mono" data-reveal>Vision Systémique · Diagramme Interactif</p>
+          <h2 id="archTitle" data-reveal>Architecture du Semestre 1 (9 Chapitres)</h2>
+          <p class="sec-sub" data-reveal>Survole ou clique sur un nœud de la constellation pour visualiser sa synthèse et ouvrir directement la fiche de cours associée.</p>
+        </header>
+
+        <div class="arch-wrapper" data-reveal>
+          <div class="arch-toolbar">
+            <span class="mono" style="font-size:0.8rem; color:var(--accent);">ÉCOSYSTÈME NUMÉRIQUE — LINA BEN AMARA · ISET'COM</span>
+            <div class="arch-legend">
+              <span><i style="background:#38bdf8"></i> Système & Réseaux</span>
+              <span><i style="background:#34d399"></i> Données & Sécurité</span>
+              <span><i style="background:#fbbf24"></i> Communication & Rédaction</span>
+              <span><i style="background:#a78bfa"></i> Intelligence Artificielle</span>
+            </div>
+          </div>
+
+          <div class="arch-stage">
+            <svg class="arch-svg" viewBox="0 0 980 510" role="img" aria-label="Diagramme reliant les 9 cours d'Environnement Numérique">
+              <defs>
+                <radialGradient id="coreGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.38"/>
+                  <stop offset="100%" stop-color="#818cf8" stop-opacity="0.04"/>
+                </radialGradient>
+              </defs>
+
+              <!-- Cercles orbitaux décoratifs -->
+              <circle cx="490" cy="255" r="125" fill="none" stroke="currentColor" stroke-opacity="0.08" stroke-dasharray="4 6"/>
+              <circle cx="490" cy="255" r="220" fill="none" stroke="currentColor" stroke-opacity="0.06"/>
+
+              <!-- Connexions vers les 9 cours -->
+              <g id="archLinks">
+                <path id="link-1" class="arch-link" d="M490,255 C350,155 240,85 165,72"/>
+                <path id="link-2" class="arch-link" d="M490,255 C320,210 200,190 115,185"/>
+                <path id="link-3" class="arch-link" d="M490,255 C320,300 200,320 115,325"/>
+                <path id="link-4" class="arch-link" d="M490,255 C350,355 240,425 165,438"/>
+                <path id="link-5" class="arch-link" d="M490,255 C490,345 490,405 490,445"/>
+                <path id="link-6" class="arch-link" d="M490,255 C630,355 740,425 815,438"/>
+                <path id="link-7" class="arch-link" d="M490,255 C660,300 780,320 865,325"/>
+                <path id="link-8" class="arch-link" d="M490,255 C660,210 780,190 865,185"/>
+                <path id="link-9" class="arch-link" d="M490,255 C630,155 740,85 815,72"/>
+              </g>
+
+              <!-- Noyau Central -->
+              <g transform="translate(490, 255)">
+                <circle r="80" fill="url(#coreGrad)"/>
+                <circle r="58" fill="var(--surface-solid)" stroke="#38bdf8" stroke-width="2.5"/>
+                <text y="-9" text-anchor="middle" fill="var(--text)" font-family="Bricolage Grotesque" font-weight="800" font-size="14">ENVIRONNEMENT</text>
+                <text y="9" text-anchor="middle" fill="#38bdf8" font-family="Bricolage Grotesque" font-weight="800" font-size="14">NUMÉRIQUE</text>
+                <text y="27" text-anchor="middle" fill="var(--text-muted)" font-family="JetBrains Mono" font-size="10">Lina B.A · 9 Cours</text>
+              </g>
+
+              <!-- Nœud 1 : Email Pro & Spam -->
+              <g class="arch-node" data-course="email" transform="translate(165, 72)">
+                <circle class="node-halo" r="26" fill="#fbbf24" opacity="0.2"/>
+                <circle r="22" fill="var(--surface-solid)" stroke="#fbbf24" stroke-width="2.2"/>
+                <text y="4" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono" font-weight="700" font-size="11.5">01</text>
+                <rect x="-92" y="28" width="184" height="24" rx="8" fill="var(--surface-solid)" stroke="var(--border-strong)"/>
+                <text y="44" text-anchor="middle" fill="var(--text)" font-family="Instrument Sans" font-weight="600" font-size="11.5">Email Pro & Anti-Spam</text>
+              </g>
+
+              <!-- Nœud 2 : Gestionnaire des tâches -->
+              <g class="arch-node" data-course="taskmgr" transform="translate(115, 185)">
+                <circle class="node-halo" r="26" fill="#38bdf8" opacity="0.2"/>
+                <circle r="22" fill="var(--surface-solid)" stroke="#38bdf8" stroke-width="2.2"/>
+                <text y="4" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-weight="700" font-size="11.5">02</text>
+                <rect x="-92" y="28" width="184" height="24" rx="8" fill="var(--surface-solid)" stroke="var(--border-strong)"/>
+                <text y="44" text-anchor="middle" fill="var(--text)" font-family="Instrument Sans" font-weight="600" font-size="11.5">Gestionnaire des Tâches</text>
+              </g>
+
+              <!-- Nœud 3 : Périphériques -->
+              <g class="arch-node" data-course="devices" transform="translate(115, 325)">
+                <circle class="node-halo" r="26" fill="#38bdf8" opacity="0.2"/>
+                <circle r="22" fill="var(--surface-solid)" stroke="#38bdf8" stroke-width="2.2"/>
+                <text y="4" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-weight="700" font-size="11.5">03</text>
+                <rect x="-95" y="28" width="190" height="24" rx="8" fill="var(--surface-solid)" stroke="var(--border-strong)"/>
+                <text y="44" text-anchor="middle" fill="var(--text)" font-family="Instrument Sans" font-weight="600" font-size="11.5">Gestionnaire Périphériques</text>
+              </g>
+
+              <!-- Nœud 4 : Disque Dur & Stockage -->
+              <g class="arch-node" data-course="storage" transform="translate(165, 438)">
+                <circle class="node-halo" r="26" fill="#34d399" opacity="0.2"/>
+                <circle r="22" fill="var(--surface-solid)" stroke="#34d399" stroke-width="2.2"/>
+                <text y="4" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono" font-weight="700" font-size="11.5">04</text>
+                <rect x="-88" y="28" width="176" height="24" rx="8" fill="var(--surface-solid)" stroke="var(--border-strong)"/>
+                <text y="44" text-anchor="middle" fill="var(--text)" font-family="Instrument Sans" font-weight="600" font-size="11.5">Disque Dur & Stockage</text>
+              </g>
+
+              <!-- Nœud 5 : Réseaux & HTTP/HTTPS -->
+              <g class="arch-node" data-course="networks" transform="translate(490, 445)">
+                <circle class="node-halo" r="26" fill="#38bdf8" opacity="0.2"/>
+                <circle r="22" fill="var(--surface-solid)" stroke="#38bdf8" stroke-width="2.2"/>
+                <text y="4" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-weight="700" font-size="11.5">05</text>
+                <rect x="-105" y="28" width="210" height="24" rx="8" fill="var(--surface-solid)" stroke="var(--border-strong)"/>
+                <text y="44" text-anchor="middle" fill="var(--text)" font-family="Instrument Sans" font-weight="600" font-size="11.5">Réseaux (PAN/LAN/WAN) & Web</text>
+              </g>
+
+              <!-- Nœud 6 : Sécurité des données -->
+              <g class="arch-node" data-course="security" transform="translate(815, 438)">
+                <circle class="node-halo" r="26" fill="#34d399" opacity="0.2"/>
+                <circle r="22" fill="var(--surface-solid)" stroke="#34d399" stroke-width="2.2"/>
+                <text y="4" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono" font-weight="700" font-size="11.5">06</text>
+                <rect x="-85" y="28" width="170" height="24" rx="8" fill="var(--surface-solid)" stroke="var(--border-strong)"/>
+                <text y="44" text-anchor="middle" fill="var(--text)" font-family="Instrument Sans" font-weight="600" font-size="11.5">Sécurité des Données</text>
+              </g>
+
+              <!-- Nœud 7 : Normes Typo & Rapport Word -->
+              <g class="arch-node" data-course="wordtypo" transform="translate(865, 325)">
+                <circle class="node-halo" r="26" fill="#fbbf24" opacity="0.2"/>
+                <circle r="22" fill="var(--surface-solid)" stroke="#fbbf24" stroke-width="2.2"/>
+                <text y="4" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono" font-weight="700" font-size="11.5">07</text>
+                <rect x="-98" y="28" width="196" height="24" rx="8" fill="var(--surface-solid)" stroke="var(--border-strong)"/>
+                <text y="44" text-anchor="middle" fill="var(--text)" font-family="Instrument Sans" font-weight="600" font-size="11.5">Typographie & Rapport Word</text>
+              </g>
+
+              <!-- Nœud 8 : Intelligence Artificielle -->
+              <g class="arch-node" data-course="ai" transform="translate(865, 185)">
+                <circle class="node-halo" r="26" fill="#a78bfa" opacity="0.2"/>
+                <circle r="22" fill="var(--surface-solid)" stroke="#a78bfa" stroke-width="2.2"/>
+                <text y="4" text-anchor="middle" fill="#a78bfa" font-family="JetBrains Mono" font-weight="700" font-size="11.5">08</text>
+                <rect x="-90" y="28" width="180" height="24" rx="8" fill="var(--surface-solid)" stroke="var(--border-strong)"/>
+                <text y="44" text-anchor="middle" fill="var(--text)" font-family="Instrument Sans" font-weight="600" font-size="11.5">Intelligence Artificielle</text>
+              </g>
+
+              <!-- Nœud 9 : Bon Prompt -->
+              <g class="arch-node" data-course="prompt" transform="translate(815, 72)">
+                <circle class="node-halo" r="26" fill="#a78bfa" opacity="0.2"/>
+                <circle r="22" fill="var(--surface-solid)" stroke="#a78bfa" stroke-width="2.2"/>
+                <text y="4" text-anchor="middle" fill="#a78bfa" font-family="JetBrains Mono" font-weight="700" font-size="11.5">09</text>
+                <rect x="-85" y="28" width="170" height="24" rx="8" fill="var(--surface-solid)" stroke="var(--border-strong)"/>
+                <text y="44" text-anchor="middle" fill="var(--text)" font-family="Instrument Sans" font-weight="600" font-size="11.5">Écrire un Bon Prompt</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="arch-info-bar" id="archInfoBar">
+            <div class="arch-info-text">
+              <h3 id="archInfoTitle">Survolez ou cliquez sur un module du diagramme</h3>
+              <p id="archInfoDesc">Chaque chapitre relie les concepts fondamentaux de l'environnement numérique à la pratique académique et professionnelle.</p>
+            </div>
+            <button type="button" class="btn btn-solid" id="archOpenBtn" style="display:none;">Ouvrir le cours complet →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ LES 9 COURS DU SEMESTRE 1 ============ -->
+    <section class="sec" id="cours" aria-labelledby="coursTitle">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow mono" data-reveal>Programme Complet du Semestre 1</p>
+          <h2 id="coursTitle" data-reveal>Neuf chapitres essentiels, illustrés et synthétisés</h2>
+          <p class="sec-sub" data-reveal>Clique sur n'importe quelle carte pour explorer le schéma détaillé, les règles techniques et les synthèses retenues.</p>
+        </header>
+
+        <div class="filters" id="filters" role="group" aria-label="Filtrer les cours par domaine" data-reveal></div>
+        <p class="count mono" id="count" aria-live="polite"></p>
+        <ul class="grid" id="grid"></ul>
+      </div>
+    </section>
+
+    <!-- ============ STUDIO INTERACTIF (3 ATELIERS PRATIQUES) ============ -->
+    <section class="sec sec-alt" id="studio" aria-labelledby="studioTitle">
+      <div class="wrap">
+    <!-- ============ STUDIO INTERACTIF (2 ATELIERS PRATIQUES) ============ -->
+    <section class="sec sec-alt" id="studio" aria-labelledby="studioTitle">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow mono" data-reveal>Mise en Pratique Interactive</p>
+          <h2 id="studioTitle" data-reveal>Atelier Pratique & Simulateurs du Semestre</h2>
+          <p class="sec-sub" data-reveal>Deux outils interactifs pour appliquer concrètement les cours : vérificateur typographique Word / analyseur anti-spam et examen blanc complet en 10 questions.</p>
+        </header>
+
+        <!-- Onglets de l'atelier -->
+        <div class="studio-tabs" role="tablist" aria-label="Outils pratiques" data-reveal>
+          <button type="button" class="studio-tab active" data-tab="tab-typo-spam" role="tab" aria-selected="true">
+            <span>🛡️</span> 1. Vérificateur Typo Word & Anti-Spam
+          </button>
+          <button type="button" class="studio-tab" data-tab="tab-quiz" role="tab" aria-selected="false">
+            <span>🎯</span> 2. Examen Blanc · Quiz (10 Questions)
+          </button>
+        </div>
+
+        <!-- PANEL 1 : VÉRIFICATEUR TYPOGRAPHIQUE WORD & ANALYSEUR ANTI-SPAM -->
+        <div class="studio-panel active" id="tab-typo-spam">
+          <div class="studio-card">
+            <h3>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+              Paramètres du Prompt (Cours 09)
+            </h3>
+            <div class="form-group">
+              <label for="pRole">1. Rôle (Persona de l'IA)</label>
+              <input id="pRole" class="form-control" type="text" value="Agis comme un ingénieur réseau et pédagogue universitaire.">
+            </div>
+            <div class="form-group">
+              <label for="pContext">2. Contexte & Public cible</label>
+              <input id="pContext" class="form-control" type="text" value="Je suis Lina Ben Amara, étudiante à l'ISET'Com préparant l'examen d'Environnement Numérique.">
+            </div>
+            <div class="form-group">
+              <label for="pTask">3. Tâche précise & Format souhaité</label>
+              <input id="pTask" class="form-control" type="text" value="Compare les réseaux PAN, LAN et WAN ainsi que HTTP et HTTPS dans un tableau structuré.">
+            </div>
+            <div class="form-group">
+              <label for="pConstraint">4. Contraintes & Ton</label>
+              <input id="pConstraint" class="form-control" type="text" value="Ton académique, exemples concrets (Bluetooth, campus, TLS), maximum 180 mots.">
+            </div>
+          </div>
+
+          <div class="studio-card">
+            <h3>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent-3)" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+              Aperçu du Prompt Structuré
+            </h3>
+            <div class="quality-meter">
+              <span class="mono" style="color:var(--accent-3);">Score de précision :</span>
+              <div class="meter-bar"><div class="meter-fill" id="promptMeter"></div></div>
+              <span class="mono" id="promptScore">100%</span>
+            </div>
+
+            <div class="prompt-output" id="promptPreview" aria-live="polite"></div>
+
+            <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-solid" id="copyPromptBtn" style="padding:0.68rem 1.15rem; font-size:0.86rem;">Copier le prompt optimisé</button>
+              <span id="copyStatus" class="mono" style="font-size:0.78rem; color:var(--accent-3); align-self:center;"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 2 : VÉRIFICATEUR TYPOGRAPHIQUE WORD & ANALYSEUR ANTI-SPAM -->
+        <div class="studio-panel" id="tab-typo-spam">
+          <div class="studio-card">
+            <h3>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent-warn)" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Correcteur Typographique Rapport Word (Cours 07)
+            </h3>
+            <p style="font-size:0.88rem; color:var(--text-muted);">Teste un paragraphe de rapport de stage pour vérifier les règles d'espacement avant les signes doubles (<code>; : ! ?</code>), après les signes simples (<code>. ,</code>) et les majuscules accentuées :</p>
+            <div class="form-group">
+              <label for="typoInput">Texte à analyser</label>
+              <textarea id="typoInput" class="form-control" rows="4">Ecole d'ingénieurs :voici les trois points essentiels! Le debit atteint 100 Mo/s ;c'est rapide ?</textarea>
+            </div>
+            <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-solid" id="checkTypoBtn" style="padding:0.62rem 1.1rem; font-size:0.85rem;">Analyser & Corriger</button>
+            </div>
+            <div id="typoResults" style="display:grid; gap:0.55rem;"></div>
+          </div>
+
+          <div class="studio-card">
+            <h3>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent-danger)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Inspecteur Anti-Spam & Phishing (Cours 01)
+            </h3>
+            <p style="font-size:0.88rem; color:var(--text-muted);">Observe cet e-mail suspect et clique sur le bouton d'audit pour révéler les 4 marqueurs de spam / hameçonnage et la règle de filtrage à appliquer :</p>
+            <div class="spam-email-box">
+              <div><strong>De :</strong> <code>service-scolarite@isetcom-verif-compte.xyz</code> <span class="spam-flag" data-flag hidden>Domaine usurpé !</span></div>
+              <div><strong>Objet :</strong> URGENT !!! Votre compte étudiant sera supprimé dans 2h <span class="spam-flag" data-flag hidden>Urgence artificielle</span></div>
+              <div style="color:var(--text-muted);">Cher étudiant, cliquez immédiatement sur <u>http://198.51.100.42/login-iset</u> <span class="spam-flag" data-flag hidden>Lien HTTP non chiffré</span> et saisissez votre mot de passe.</div>
+            </div>
+            <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-line" id="revealSpamBtn" style="padding:0.62rem 1.1rem; font-size:0.85rem;">Révéler les indices & la règle de filtre</button>
+            </div>
+            <div id="spamRuleBox" class="typo-ok" style="display:none;">
+              <strong>Action recommandée :</strong> Ne jamais cliquer sur le lien. Cliquer sur <em>« Signaler comme spam / hameçonnage »</em> pour entraîner le filtre bayésien, et créer une règle automatique plaçant les domaines non officiels contenant <code>-verif-compte</code> directement dans les Courriers indésirables.
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 2 : QUIZ DIAGNOSTIC COMPLET (10 QUESTIONS) -->
+        <div class="studio-panel" id="tab-quiz">
+          <div class="studio-card" style="grid-column: 1 / -1;">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem;">
+              <h3>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent-3)" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                Examen Blanc Interactif — Les 9 Chapitres du Semestre 1
+              </h3>
+              <span class="mono" style="color:var(--accent); font-weight:700;" id="quizScoreBadge">Score : 0 / 10</span>
+            </div>
+            
+            <div class="quiz-box" id="quizContainer">
+              <div class="quiz-q" id="quizQuestion">Chargement de la question...</div>
+              <div class="quiz-opts" id="quizOptions"></div>
+              <div class="quiz-feedback" id="quizFeedback"></div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.5rem;">
+                <span class="mono" style="font-size:0.8rem; color:var(--text-muted);" id="quizProgress">Question 1 / 10</span>
+                <div style="display:flex; gap:0.6rem;">
+                  <button type="button" class="btn btn-line" id="resetQuizBtn" style="padding:0.55rem 1rem; font-size:0.84rem; display:none;">Recommencer</button>
+                  <button type="button" class="btn btn-solid" id="nextQuizBtn" style="padding:0.55rem 1.1rem; font-size:0.84rem;">Question suivante →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CHRONOLOGIE DU SEMESTRE 1 ============ -->
+    <section class="sec" id="chrono" aria-labelledby="chronoTitle">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow mono" data-reveal>Progression Pédagogique</p>
+          <h2 id="chronoTitle" data-reveal>Parcours du Semestre 1</h2>
+          <p class="sec-sub" data-reveal>De la maîtrise des outils de communication aux architectures matérielles et réseaux, en passant par la rédaction normative sur Word jusqu'à l'intelligence artificielle générative.</p>
+        </header>
+        <ol class="tl" id="tl">
+          <span class="tl-line" aria-hidden="true"></span>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pied de page -->
+  <footer class="foot">
+    <div class="wrap">
+      <p class="foot-big">Portfolio d'apprentissage — Environnement Numérique</p>
+      <div class="foot-row mono">
+        <span>Lina Ben Amara · ISET'Com · 2026 / 2027 — Professeure : Mme Dorra Laabidi</span>
+        <a href="#top" data-magnetic>Retour en haut ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modale détaillée de cours -->
+  <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="modal-scrim" data-close></div>
+    <article class="modal-panel" id="modalPanel" tabindex="-1"></article>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       DONNÉES COMPLÈTES DES 9 COURS DU SEMESTRE 1 — LINA BEN AMARA
+       ========================================================================== */
+    const COURSES = [
+      {
+        id: "email",
+        num: "Cours 01",
+        step: "Étape 01 · Communication & Messagerie",
+        domain: "Communication & Rédaction",
+        badge: "Email & Anti-Spam",
+        title: "Messagerie Professionnelle & Filtrage Anti-Spam",
+        summary: "Maîtriser les codes du courriel professionnel (objet précis, À/Cc/Cci, pièce jointe normée, protocoles SMTP/IMAP/POP3) et savoir filtrer efficacement les spams et tentatives d'hameçonnage.",
+        tags: ["Objet & Netiquette", "À / Cc / Cci", "Filtrage Anti-Spam", "Règles & Listes", "SMTP / IMAP"],
+        svgThumb: `
+          <svg viewBox="0 0 320 130" fill="none">
+            <rect x="20" y="14" width="280" height="102" rx="12" fill="rgba(251,191,36,0.08)" stroke="#fbbf24" stroke-width="1.5"/>
+            <line x1="20" y1="38" x2="300" y2="38" stroke="#fbbf24" stroke-opacity="0.4"/>
+            <circle cx="38" cy="26" r="4" fill="#f87171"/><circle cx="52" cy="26" r="4" fill="#fbbf24"/><circle cx="66" cy="26" r="4" fill="#34d399"/>
+            <text x="84" y="30" fill="#fbbf24" font-family="JetBrains Mono" font-size="8.5">Objet: [L1-EN] Rapport — Lina Ben Amara</text>
+            <rect x="34" y="48" width="145" height="22" rx="6" fill="#34d399" fill-opacity="0.16" stroke="#34d399"/>
+            <text x="44" y="62" fill="#34d399" font-family="JetBrains Mono" font-size="8">✓ Boîte de réception (Trié)</text>
+            <rect x="34" y="78" width="145" height="22" rx="6" fill="#f87171" fill-opacity="0.16" stroke="#f87171"/>
+            <text x="44" y="92" fill="#f87171" font-family="JetBrains Mono" font-size="8">✕ Spam / Phishing bloqué</text>
+            <rect x="195" y="48" width="90" height="52" rx="8" fill="#38bdf8" fill-opacity="0.14" stroke="#38bdf8"/>
+            <text x="240" y="71" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="8.5" font-weight="700">FILTRES</text>
+            <text x="240" y="85" text-anchor="middle" fill="var(--text-muted)" font-size="7.5">Règles & Bayésien</text>
+          </svg>`,
+        diagramSvg: `
+          <svg viewBox="0 0 760 245" width="100%" height="auto" fill="none">
+            <!-- Carte Email Pro -->
+            <rect x="18" y="15" width="415" height="215" rx="14" fill="rgba(251,191,36,0.06)" stroke="#fbbf24" stroke-width="1.8"/>
+            <text x="34" y="38" fill="#fbbf24" font-family="JetBrains Mono" font-size="10.5" font-weight="700">1. STRUCTURE D'UN EMAIL PROFESSIONNEL</text>
+            <line x1="18" y1="48" x2="433" y2="48" stroke="#fbbf24" stroke-opacity="0.3"/>
+            <text x="34" y="68" fill="#38bdf8" font-family="JetBrains Mono" font-size="10.5">• Destinataires : À (Action) | Cc (Info) | Cci (Confidentialité)</text>
+            <text x="34" y="89" fill="#34d399" font-family="JetBrains Mono" font-size="10.5" font-weight="700">• Objet : [Matière/Groupe] Motif précis — Nom Prénom</text>
+            <text x="34" y="112" fill="var(--text)" font-size="11.5">• Formule d'appel (« Bonjour Madame, ») + Texte concis</text>
+            <text x="34" y="133" fill="var(--text)" font-size="11.5">• Formule de politesse + Signature complète (Nom, ISET'Com)</text>
+            <rect x="34" y="148" width="245" height="24" rx="6" fill="rgba(52,211,153,0.16)" stroke="#34d399"/>
+            <text x="44" y="164" fill="#34d399" font-family="JetBrains Mono" font-size="9.5">PJ normée : Rapport_BenAmara_Lina.pdf</text>
+            <text x="34" y="196" fill="var(--text-muted)" font-family="JetBrains Mono" font-size="9.5">Protocoles : SMTP (Envoi) · IMAP (Synchro) · POP3 (Local)</text>
+            <text x="34" y="214" fill="var(--text-muted)" font-size="10">Netiquette : pas de majuscules agressives, relecture avant envoi.</text>
+
+            <!-- Pipeline Filtrage Anti-Spam -->
+            <rect x="452" y="15" width="290" height="215" rx="14" fill="rgba(248,113,113,0.07)" stroke="#f87171" stroke-width="1.8"/>
+            <text x="468" y="38" fill="#f87171" font-family="JetBrains Mono" font-size="10.5" font-weight="700">2. PIPELINE DE FILTRAGE ANTI-SPAM</text>
+            <line x1="452" y1="48" x2="742" y2="48" stroke="#f87171" stroke-opacity="0.3"/>
+            <text x="468" y="68" fill="var(--text)" font-size="11.5">① <tspan font-weight="700">Règles de tri automatique :</tspan> filtrer par</text>
+            <text x="482" y="84" fill="var(--text-muted)" font-size="10.5">expéditeur, mots-clés, objet → dossiers dédiés.</text>
+            <text x="468" y="106" fill="var(--text)" font-size="11.5">② <tspan font-weight="700">Listes blanches / noires :</tspan> approuver les</text>
+            <text x="482" y="122" fill="var(--text-muted)" font-size="10.5">domaines sûrs (@isetcom.tn) et bloquer les spammeurs.</text>
+            <text x="468" y="144" fill="var(--text)" font-size="11.5">③ <tspan font-weight="700">Filtre bayésien :</tspan> bouton « Signaler comme</text>
+            <text x="482" y="160" fill="var(--text-muted)" font-size="10.5">spam » pour entraîner l'algorithme de détection.</text>
+            <text x="468" y="182" fill="var(--text)" font-size="11.5">④ <tspan font-weight="700">Hygiène mail :</tspan> alias pour inscriptions web,</text>
+            <text x="482" y="198" fill="var(--text-muted)" font-size="10.5">désabonnement légitime vs suppression directe.</text>
+          </svg>`,
+        caption: "Schéma 01 — Anatomie d'un courriel professionnel normé, protocoles SMTP/IMAP et mécanismes de filtrage anti-spam.",
+        sections: [
+          {
+            title: "Rédaction d'un courriel professionnel & Protocoles",
+            items: [
+              "<strong>Objet explicite et balisé :</strong> Indiquer le cadre et le motif dès l'objet (ex. <code>[Environnement Numérique - L1] Rendu TP1 — Lina Ben Amara</code>).",
+              "<strong>Maîtrise des champs À, Cc et Cci :</strong> <em>À</em> pour les destinataires principaux devant agir ; <em>Cc</em> (Copie carbone) pour information ; <em>Cci</em> (Copie carbone invisible) pour masquer les adresses lors d'un envoi groupé.",
+              "<strong>Pièces jointes & Protocoles :</strong> Privilégier le format <strong>PDF</strong> avec nommage normalisé. <strong>SMTP</strong> gère l'envoi sortant, <strong>IMAP</strong> synchronise la boîte sur plusieurs appareils et <strong>POP3</strong> télécharge les messages en local."
+            ]
+          },
+          {
+            title: "Comment filtrer les e-mails (Spam & Pourriels) efficacement ?",
+            items: [
+              "<strong>Création de règles de filtrage automatique :</strong> Configurer des filtres sur la messagerie (selon l'adresse d'expédition, le domaine, ou des mots-clés dans l'objet) afin de classer automatiquement les notifications universitaires dans un dossier dédié et d'écarter les courriers indésirables.",
+              "<strong>Listes blanches (Safe Senders) et listes noires (Blocked Senders) :</strong> Ajouter les contacts fiables (enseignants, administration ISET'Com) en liste blanche pour éviter les faux positifs, et bloquer définitivement les expéditeurs publicitaires abusifs.",
+              "<strong>Entraînement du filtre anti-spam (Apprentissage bayésien) :</strong> Utiliser systématiquement le bouton <em>« Signaler comme spam / hameçonnage »</em> plutôt que de simplement supprimer le message, afin que le serveur bloque les futures vagues similaires.",
+              "<strong>Désabonnement sélectif & Adresse secondaire :</strong> Se désabonner uniquement des newsletters légitimes identifiées ; ne jamais cliquer sur « Se désinscrire » dans un spam suspect (cela confirme que l'adresse est active) et utiliser une adresse secondaire pour les inscriptions commerciales."
+            ]
+          }
+        ],
+        takeaway: "Un courriel professionnel soigné reflète votre rigueur académique, tandis qu'une stratégie active de filtrage (règles de tri, listes blanches/noires et signalement) protège votre boîte de réception contre la pollution numérique et le phishing."
+      },
+      {
+        id: "taskmgr",
+        num: "Cours 02",
+        step: "Étape 02 · Diagnostic & Système",
+        domain: "Système & Réseaux",
+        badge: "Diagnostic Système",
+        title: "Gestionnaire des tâches (Task Manager)",
+        summary: "Superviser en temps réel les performances de l'ordinateur (CPU, RAM, Disque, Réseau), diagnostiquer un ralentissement, forcer l'arrêt d'une application figée et optimiser les programmes au démarrage.",
+        tags: ["Ctrl+Maj+Échap", "Processus", "CPU & RAM", "Démarrage", "Diagnostic"],
+        svgThumb: `
+          <svg viewBox="0 0 320 130" fill="none">
+            <rect x="20" y="14" width="280" height="102" rx="12" fill="rgba(56,189,248,0.08)" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="35" y="34" fill="#38bdf8" font-family="JetBrains Mono" font-size="9" font-weight="700">PERFORMANCE · CPU 28% | RAM 64%</text>
+            <polyline points="35,88 70,76 105,82 140,48 175,65 210,42 245,58 285,36" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+            <polyline points="35,96 70,92 105,90 140,86 175,84 210,80 245,78 285,75" fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="4 3"/>
+            <text x="35" y="108" fill="#34d399" font-family="JetBrains Mono" font-size="8">RAM : 5.1 / 8.0 Go (Mémoire volatile)</text>
+          </svg>`,
+        diagramSvg: `
+          <svg viewBox="0 0 760 225" width="100%" height="auto" fill="none">
+            <rect x="20" y="18" width="165" height="90" rx="12" fill="rgba(56,189,248,0.1)" stroke="#38bdf8"/>
+            <text x="35" y="42" fill="#38bdf8" font-family="JetBrains Mono" font-size="11" font-weight="700">PROCESSEUR (CPU)</text>
+            <text x="35" y="66" fill="var(--text)" font-family="Bricolage Grotesque" font-size="22" font-weight="800">24 % · 3.4 GHz</text>
+            <text x="35" y="88" fill="var(--text-muted)" font-size="10">Exécution des instructions</text>
+
+            <rect x="202" y="18" width="165" height="90" rx="12" fill="rgba(129,140,248,0.1)" stroke="#818cf8"/>
+            <text x="217" y="42" fill="#818cf8" font-family="JetBrains Mono" font-size="11" font-weight="700">MÉMOIRE (RAM)</text>
+            <text x="217" y="66" fill="var(--text)" font-family="Bricolage Grotesque" font-size="22" font-weight="800">6.2 / 16 Go</text>
+            <text x="217" y="88" fill="var(--text-muted)" font-size="10">Volatile (effacée à l'arrêt)</text>
+
+            <rect x="384" y="18" width="165" height="90" rx="12" fill="rgba(52,211,153,0.1)" stroke="#34d399"/>
+            <text x="399" y="42" fill="#34d399" font-family="JetBrains Mono" font-size="11" font-weight="700">DISQUE (SSD C:)</text>
+            <text x="399" y="66" fill="var(--text)" font-family="Bricolage Grotesque" font-size="22" font-weight="800">4 % · Actif</text>
+            <text x="399" y="88" fill="var(--text-muted)" font-size="10">Lecture / Écriture fichiers</text>
+
+            <rect x="566" y="18" width="174" height="90" rx="12" fill="rgba(251,191,36,0.1)" stroke="#fbbf24"/>
+            <text x="581" y="42" fill="#fbbf24" font-family="JetBrains Mono" font-size="11" font-weight="700">RÉSEAU (WI-FI)</text>
+            <text x="581" y="66" fill="var(--text)" font-family="Bricolage Grotesque" font-size="22" font-weight="800">42 Mbps</text>
+            <text x="581" y="88" fill="var(--text-muted)" font-size="10">Envoi / Réception TCP/IP</text>
+
+            <rect x="20" y="126" width="720" height="82" rx="12" fill="rgba(248,113,113,0.08)" stroke="#f87171"/>
+            <text x="40" y="152" fill="#f87171" font-family="JetBrains Mono" font-size="11" font-weight="700">PROCÉDURE DE RÉPARATION SYSTÈME</text>
+            <text x="40" y="175" fill="var(--text)" font-size="12">1. Ouvrir via Ctrl + Maj + Échap  →  2. Repérer l'application « Ne répond pas »  →  3. Cliquer sur « Fin de tâche »</text>
+            <text x="40" y="195" fill="var(--text-muted)" font-size="11">4. Onglet Démarrage : désactiver les logiciels inutiles à fort impact pour accélérer le chargement de l'OS.</text>
+          </svg>`,
+        caption: "Schéma 02 — Tableau de bord du Gestionnaire des tâches : surveillance matérielle et résolution d'un blocage logiciel.",
+        sections: [
+          {
+            title: "Rôle et accès au Gestionnaire des tâches",
+            items: [
+              "<strong>Raccourcis clavier essentiels :</strong> <code>Ctrl + Maj + Échap</code> ouvre directement le Gestionnaire des tâches ; <code>Ctrl + Alt + Suppr</code> affiche l'écran de sécurité système.",
+              "<strong>Onglet Processus :</strong> Liste toutes les applications actives et processus en arrière-plan avec leur consommation exacte en <strong>CPU</strong>, <strong>Mémoire (RAM)</strong>, <strong>Disque</strong> et <strong>Réseau</strong>.",
+              "<strong>Forcer l'arrêt (« Fin de tâche ») :</strong> Lorsqu'un logiciel ne rend plus la main (gel d'écran), on termine uniquement le processus bloqué sans avoir à couper brutalement l'alimentation électrique du PC."
+            ]
+          },
+          {
+            title: "Performance & Optimisation du démarrage",
+            items: [
+              "<strong>Analyse des goulots d'étranglement :</strong> Un CPU à 100 % indique un calcul saturé ; une RAM à 98 % provoque des ralentissements majeurs (utilisation du fichier d'échange sur le disque).",
+              "<strong>Onglet Démarrage :</strong> Permet de contrôler les applications lancées automatiquement juste après le <strong>BIOS</strong> et le chargement du système d'exploitation, en désactivant celles à <em>impact élevé</em> non indispensables."
+            ]
+          }
+        ],
+        takeaway: "Avant de redémarrer un ordinateur bloqué, le Gestionnaire des tâches permet d'identifier précisément le composant saturé et de fermer proprement l'application fautive."
+      },
+      {
+        id: "devices",
+        num: "Cours 03",
+        step: "Étape 03 · Architecture & Matériel",
+        domain: "Système & Réseaux",
+        badge: "Architecture Matérielle",
+        title: "Gestionnaire des périphériques & Matériel",
+        summary: "Comprendre l'architecture matérielle d'un poste de travail : périphériques d'entrée, de sortie et d'entrée/sortie, rôle des pilotes (drivers), connectiques (USB, HDMI, RJ45, Bluetooth) et diagnostic matériel.",
+        tags: ["Pilotes (Drivers)", "Plug & Play", "Entrée / Sortie", "Connectique", "Conflits matériels"],
+        svgThumb: `
+          <svg viewBox="0 0 320 130" fill="none">
+            <rect x="115" y="38" width="90" height="54" rx="10" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.8"/>
+            <text x="160" y="62" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="10" font-weight="700">UNITÉ</text>
+            <text x="160" y="76" text-anchor="middle" fill="var(--text)" font-family="JetBrains Mono" font-size="9">CENTRALE + OS</text>
+            <line x1="65" y1="35" x2="115" y2="55" stroke="#34d399" stroke-width="1.5"/>
+            <line x1="65" y1="95" x2="115" y2="75" stroke="#34d399" stroke-width="1.5"/>
+            <line x1="205" y1="55" x2="255" y2="35" stroke="#fbbf24" stroke-width="1.5"/>
+            <line x1="205" y1="75" x2="255" y2="95" stroke="#fbbf24" stroke-width="1.5"/>
+            <rect x="14" y="20" width="52" height="24" rx="6" stroke="#34d399"/><text x="40" y="35" text-anchor="middle" fill="#34d399" font-size="8">Clavier</text>
+            <rect x="14" y="84" width="52" height="24" rx="6" stroke="#34d399"/><text x="40" y="99" text-anchor="middle" fill="#34d399" font-size="8">Souris</text>
+            <rect x="254" y="20" width="52" height="24" rx="6" stroke="#fbbf24"/><text x="280" y="35" text-anchor="middle" fill="#fbbf24" font-size="8">Écran</text>
+            <rect x="254" y="84" width="52" height="24" rx="6" stroke="#fbbf24"/><text x="280" y="99" text-anchor="middle" fill="#fbbf24" font-size="8">Clé USB</text>
+          </svg>`,
+        diagramSvg: `
+          <svg viewBox="0 0 760 235" width="100%" height="auto" fill="none">
+            <rect x="20" y="20" width="185" height="195" rx="12" fill="rgba(52,211,153,0.08)" stroke="#34d399"/>
+            <text x="112" y="45" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono" font-size="11" font-weight="700">ENTRÉE (Input)</text>
+            <text x="35" y="72" fill="var(--text)" font-size="12">• Clavier & Souris</text>
+            <text x="35" y="96" fill="var(--text)" font-size="12">• Microphone & Webcam</text>
+            <text x="35" y="120" fill="var(--text)" font-size="12">• Scanner</text>
+            <text x="35" y="155" fill="var(--text-muted)" font-size="10">Envoient des données</text>
+            <text x="35" y="170" fill="var(--text-muted)" font-size="10">vers l'ordinateur.</text>
+
+            <path d="M210 115 L265 115" stroke="#34d399" stroke-width="2.5"/>
+
+            <rect x="270" y="20" width="220" height="195" rx="14" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="2"/>
+            <text x="380" y="46" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="12" font-weight="700">CARTE MÈRE & OS</text>
+            <rect x="290" y="62" width="180" height="44" rx="8" fill="var(--surface-solid)" stroke="#818cf8"/>
+            <text x="380" y="82" text-anchor="middle" fill="#818cf8" font-family="JetBrains Mono" font-size="11" font-weight="700">PILOTES (DRIVERS)</text>
+            <text x="380" y="97" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Traducteurs OS ↔ Matériel</text>
+            <text x="380" y="130" text-anchor="middle" fill="var(--text)" font-size="11">Bus de données + BIOS/UEFI</text>
+            <text x="380" y="152" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono" font-size="10">⚠️ Triangle jaune = Pilote</text>
+            <text x="380" y="168" text-anchor="middle" fill="var(--text-muted)" font-size="10">manquant ou défectueux</text>
+            <text x="380" y="194" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono" font-size="10">Plug & Play (USB à chaud)</text>
+
+            <path d="M495 115 L550 115" stroke="#fbbf24" stroke-width="2.5"/>
+
+            <rect x="555" y="20" width="185" height="195" rx="12" fill="rgba(251,191,36,0.08)" stroke="#fbbf24"/>
+            <text x="647" y="45" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono" font-size="11" font-weight="700">SORTIE & E/S</text>
+            <text x="570" y="72" fill="var(--text)" font-size="12">• Écran (HDMI / VGA)</text>
+            <text x="570" y="96" fill="var(--text)" font-size="12">• Imprimante & Casque</text>
+            <text x="570" y="126" fill="#38bdf8" font-weight="600" font-size="11">Bidirectionnels (E/S) :</text>
+            <text x="570" y="148" fill="var(--text)" font-size="12">• Clé USB / Disque ext.</text>
+            <text x="570" y="170" fill="var(--text)" font-size="12">• Écran tactile, Carte réseau</text>
+            <text x="570" y="192" fill="var(--text-muted)" font-size="10">Wi-Fi (802.11) / Bluetooth</text>
+          </svg>`,
+        caption: "Schéma 03 — Classification des périphériques et rôle central du pilote informatique (driver) dans le système d'exploitation.",
+        sections: [
+          {
+            title: "Classification des périphériques & Connectique",
+            items: [
+              "<strong>Périphériques d'entrée :</strong> Transmettent l'information de l'utilisateur vers l'unité centrale (clavier, souris, microphone, webcam, scanner).",
+              "<strong>Périphériques de sortie :</strong> Restituent l'information traitée par l'ordinateur (moniteur via <strong>HDMI</strong> numérique ou <strong>VGA</strong> analogique, imprimante, haut-parleurs).",
+              "<strong>Périphériques d'entrée/sortie (bidirectionnels) :</strong> Échangent dans les deux sens (clé <strong>USB</strong> connectée « à chaud », disque dur externe, écran tactile, carte réseau <strong>Ethernet RJ45</strong>, <strong>Wi-Fi</strong> et <strong>Bluetooth</strong>)."
+            ]
+          },
+          {
+            title: "Gestionnaire de périphériques & Pilotes (Drivers)",
+            items: [
+              "<strong>Définition du pilote (driver) :</strong> Programme indispensable permettant au système d'exploitation (Windows, Linux, macOS) de dialoguer avec un composant matériel.",
+              "<strong>Plug and Play :</strong> Technologie permettant au système de détecter automatiquement un nouveau périphérique USB et d'installer son pilote sans redémarrage.",
+              "<strong>Diagnostic d'erreur :</strong> Dans le Gestionnaire de périphériques, un <strong>triangle jaune avec point d'exclamation</strong> signale un pilote manquant, obsolète ou un conflit matériel (action : <em>Mettre à jour le pilote</em> ou <em>Désinstaller puis redémarrer</em>)."
+            ]
+          }
+        ],
+        takeaway: "Sans pilote (driver), le matériel est muet pour le système d'exploitation. Le Gestionnaire de périphériques est l'outil de référence pour vérifier l'état de santé de chaque composant."
+      },
+      {
+        id: "storage",
+        num: "Cours 04",
+        step: "Étape 04 · Pérennisation & Mémoire",
+        domain: "Données & Sécurité",
+        badge: "Stockage & Mémoire",
+        title: "Disque dur & Stockage des données",
+        summary: "Distinguer mémoire vive (RAM) et stockage persistant, comparer les technologies HDD et SSD, maîtriser les unités de mesure (bit, octet, Kio/ko, Go, To), l'arborescence des fichiers et la sauvegarde 3-2-1.",
+        tags: ["HDD vs SSD", "RAM vs Stockage", "Bit & Octet", "Chemin absolu", "Sauvegarde 3-2-1"],
+        svgThumb: `
+          <svg viewBox="0 0 320 130" fill="none">
+            <rect x="24" y="20" width="124" height="90" rx="10" fill="rgba(251,191,36,0.08)" stroke="#fbbf24"/>
+            <circle cx="86" cy="60" r="24" stroke="#fbbf24" stroke-width="1.5"/>
+            <circle cx="86" cy="60" r="7" fill="#fbbf24"/>
+            <line x1="86" y1="60" x2="108" y2="42" stroke="#f87171" stroke-width="2"/>
+            <text x="86" y="100" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono" font-size="9">HDD · Magnétique</text>
+
+            <rect x="172" y="20" width="124" height="90" rx="10" fill="rgba(52,211,153,0.1)" stroke="#34d399"/>
+            <rect x="190" y="38" width="38" height="22" rx="4" fill="#34d399" fill-opacity="0.3" stroke="#34d399"/>
+            <rect x="238" y="38" width="38" height="22" rx="4" fill="#34d399" fill-opacity="0.3" stroke="#34d399"/>
+            <rect x="190" y="66" width="86" height="14" rx="4" fill="#38bdf8" fill-opacity="0.3" stroke="#38bdf8"/>
+            <text x="234" y="100" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono" font-size="9">SSD · Flash NAND</text>
+          </svg>`,
+        diagramSvg: `
+          <svg viewBox="0 0 760 240" width="100%" height="auto" fill="none">
+            <rect x="20" y="16" width="345" height="120" rx="12" fill="rgba(251,191,36,0.07)" stroke="#fbbf24"/>
+            <text x="38" y="40" fill="#fbbf24" font-family="JetBrains Mono" font-size="11" font-weight="700">DISQUE DUR MÉCANIQUE (HDD)</text>
+            <text x="38" y="62" fill="var(--text)" font-size="11.5">• Plateaux magnétiques rotatifs (5400–7200 tr/min)</text>
+            <text x="38" y="82" fill="var(--text)" font-size="11.5">• Bras mécanique mobile → sensible aux chocs</text>
+            <text x="38" y="102" fill="var(--text)" font-size="11.5">• Débit ~100–150 Mo/s · Grande capacité à bas coût</text>
+            <text x="38" y="122" fill="var(--text-muted)" font-size="10">Idéal pour l'archivage massif de données froides.</text>
+
+            <rect x="395" y="16" width="345" height="120" rx="12" fill="rgba(52,211,153,0.09)" stroke="#34d399"/>
+            <text x="413" y="40" fill="#34d399" font-family="JetBrains Mono" font-size="11" font-weight="700">DISQUE SSD (SOLID STATE DRIVE)</text>
+            <text x="413" y="62" fill="var(--text)" font-size="11.5">• Puces de mémoire Flash NAND (100 % électronique)</text>
+            <text x="413" y="82" fill="var(--text)" font-size="11.5">• Aucune pièce mobile → silencieux & antichoc</text>
+            <text x="413" y="102" fill="var(--text)" font-size="11.5">• Débit 550 à 7000 Mo/s (NVMe) · Boot ultra-rapide</text>
+            <text x="413" y="122" fill="var(--text-muted)" font-size="10">Indispensable pour le système d'exploitation (OS).</text>
+
+            <rect x="20" y="150" width="720" height="75" rx="12" fill="rgba(56,189,248,0.08)" stroke="#38bdf8"/>
+            <text x="40" y="174" fill="#38bdf8" font-family="JetBrains Mono" font-size="11" font-weight="700">UNITÉS & RÈGLE DE SAUVEGARDE 3-2-1</text>
+            <text x="40" y="195" fill="var(--text)" font-size="11.5">1 Octet (Byte) = 8 bits (2⁸ = 256 valeurs)  |  1 Kio = 1024 octets (2¹⁰)  |  ko → Mo → Go → To</text>
+            <text x="40" y="214" fill="#34d399" font-family="JetBrains Mono" font-size="10.5">Règle 3-2-1 : 3 copies des données · sur 2 supports différents (SSD + Clé/HDD ext.) · dont 1 copie distante (Cloud / ENT).</text>
+          </svg>`,
+        caption: "Schéma 04 — Comparaison technique HDD vs SSD, ordres de grandeur binaires et stratégie de sauvegarde 3-2-1.",
+        sections: [
+          {
+            title: "Mémoire vive (RAM) vs Mémoire de stockage",
+            items: [
+              "<strong>Mémoire vive (RAM) :</strong> Espace de travail temporaire et ultra-rapide du processeur. Elle est <strong>volatile</strong> : tout son contenu s'efface dès l'extinction de l'ordinateur.",
+              "<strong>Mémoire de masse (Disque dur / SSD) :</strong> Stockage <strong>persistant</strong> conservant le système d'exploitation, les logiciels et les fichiers même hors tension.",
+              "<strong>HDD vs SSD :</strong> Le <em>HDD</em> utilise des disques magnétiques en rotation et une tête de lecture mécanique ; le <em>SSD</em> utilise des puces mémoire Flash sans pièce mobile (jusqu'à 30× plus rapide)."
+            ]
+          },
+          {
+            title: "Organisation des fichiers, Unités & Sauvegarde",
+            items: [
+              "<strong>Codage binaire & Unités :</strong> Le <em>bit</em> (0 ou 1) est l'unité élémentaire ; 1 <strong>octet</strong> = 8 bits. En binaire strict : 1 Kio = 1024 octets (2¹⁰), 1 Mio = 1024 Kio, 1 Gio = 1024 Mio.",
+              "<strong>Arborescence & Chemin d'accès :</strong> Un <em>chemin absolu</em> part de la racine (ex. <code>C:\\Lina\\Semestre1\\Cours.pdf</code>), tandis qu'un <em>chemin relatif</em> dépend du dossier courant (<code>..\\Cours.pdf</code>).",
+              "<strong>Pérennisation :</strong> Ne jamais laisser ses fichiers uniquement sur le Bureau. Appliquer la règle <strong>3-2-1</strong> et nommer ses versions chronologiquement (<code>Rapport_20261115_Lina.pdf</code>)."
+            ]
+          }
+        ],
+        takeaway: "Enregistrer écrit sur le disque local ; sauvegarder duplique sur un support externe ou distant (ENT/Cloud) pour survivre à une panne matérielle."
+      },
+      {
+        id: "networks",
+        num: "Cours 05",
+        step: "Étape 05 · Réseaux & Protocoles Web",
+        domain: "Système & Réseaux",
+        badge: "Réseaux & HTTP/HTTPS",
+        title: "Typologie des Réseaux (PAN, LAN, WAN) & Protocoles Web",
+        summary: "Comprendre les différentes échelles de réseaux informatiques (PAN, LAN, WAN), l'adressage IP/MAC, le rôle du DNS et du DHCP, ainsi que le fonctionnement sécurisé du Web via HTTP et HTTPS.",
+        tags: ["PAN / LAN / WAN", "IP & MAC", "DNS & DHCP", "HTTP vs HTTPS", "Chiffrement TLS"],
+        svgThumb: `
+          <svg viewBox="0 0 320 130" fill="none">
+            <rect x="16" y="24" width="76" height="82" rx="10" fill="rgba(56,189,248,0.1)" stroke="#38bdf8"/>
+            <text x="54" y="46" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="10" font-weight="700">PAN</text>
+            <text x="54" y="64" text-anchor="middle" fill="var(--text)" font-size="8">~10 mètres</text>
+            <text x="54" y="80" text-anchor="middle" fill="var(--text-muted)" font-size="7.5">Bluetooth / USB</text>
+
+            <rect x="106" y="24" width="94" height="82" rx="10" fill="rgba(129,140,248,0.12)" stroke="#818cf8"/>
+            <text x="153" y="46" text-anchor="middle" fill="#818cf8" font-family="JetBrains Mono" font-size="10" font-weight="700">LAN</text>
+            <text x="153" y="64" text-anchor="middle" fill="var(--text)" font-size="8">Bâtiment / Campus</text>
+            <text x="153" y="80" text-anchor="middle" fill="var(--text-muted)" font-size="7.5">Switch / Wi-Fi / RJ45</text>
+
+            <rect x="214" y="24" width="90" height="82" rx="10" fill="rgba(52,211,153,0.12)" stroke="#34d399"/>
+            <text x="259" y="46" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono" font-size="10" font-weight="700">WAN</text>
+            <text x="259" y="64" text-anchor="middle" fill="var(--text)" font-size="8">Pays / Internet</text>
+            <text x="259" y="80" text-anchor="middle" fill="#34d399" font-size="7.5">HTTPS + TLS 🔒</text>
+          </svg>`,
+        diagramSvg: `
+          <svg viewBox="0 0 760 250" width="100%" height="auto" fill="none">
+            <!-- Échelles PAN -> LAN -> WAN -->
+            <rect x="18" y="16" width="225" height="115" rx="12" fill="rgba(56,189,248,0.09)" stroke="#38bdf8"/>
+            <text x="130" y="38" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="11" font-weight="700">PAN (Personal Area Network)</text>
+            <text x="32" y="60" fill="var(--text)" font-size="11">• Portée : quelques mètres (1 à 10 m)</text>
+            <text x="32" y="79" fill="var(--text)" font-size="11">• Ex : PC + Smartphone + Écouteurs</text>
+            <text x="32" y="98" fill="var(--text-muted)" font-size="10">Technologies : Bluetooth, USB, NFC.</text>
+
+            <rect x="267" y="16" width="225" height="115" rx="12" fill="rgba(129,140,248,0.1)" stroke="#818cf8"/>
+            <text x="379" y="38" text-anchor="middle" fill="#818cf8" font-family="JetBrains Mono" font-size="11" font-weight="700">LAN (Local Area Network)</text>
+            <text x="281" y="60" fill="var(--text)" font-size="11">• Portée : maison, salle TP, ISET'Com</text>
+            <text x="281" y="79" fill="var(--text)" font-size="11">• Équipements : Switch, Box, Wi-Fi</text>
+            <text x="281" y="98" fill="var(--text-muted)" font-size="10">IP locale (ex: 192.168.1.15) + DHCP.</text>
+
+            <rect x="516" y="16" width="226" height="115" rx="12" fill="rgba(52,211,153,0.09)" stroke="#34d399"/>
+            <text x="629" y="38" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono" font-size="11" font-weight="700">WAN (Wide Area Network)</text>
+            <text x="530" y="60" fill="var(--text)" font-size="11">• Portée : pays, continents (Internet)</text>
+            <text x="530" y="79" fill="var(--text)" font-size="11">• Équipements : Routeurs, Fibre optique</text>
+            <text x="530" y="98" fill="var(--text-muted)" font-size="10">DNS : traduit nom de domaine → IP.</text>
+
+            <!-- Protocoles Web HTTP vs HTTPS -->
+            <rect x="18" y="146" width="724" height="90" rx="12" fill="rgba(56,189,248,0.07)" stroke="#38bdf8"/>
+            <text x="36" y="170" fill="#38bdf8" font-family="JetBrains Mono" font-size="11" font-weight="700">PROTOCOLES WEB : ARCHITECTURE CLIENT-SERVEUR (HTTP vs HTTPS)</text>
+            <text x="36" y="193" fill="#f87171" font-size="11.5"><tspan font-weight="700">• HTTP (Port 80) :</tspan> HyperText Transfer Protocol — échanges en texte clair (interceptable sur un Wi-Fi public).</text>
+            <text x="36" y="216" fill="#34d399" font-size="11.5"><tspan font-weight="700">• HTTPS (Port 443) :</tspan> HTTP + Chiffrement <tspan font-weight="700">TLS/SSL</tspan> + Certificat numérique (cadenas 🔒) → confidentialité & authenticité.</text>
+          </svg>`,
+        caption: "Schéma 05 — Typologie des réseaux selon leur étendue géographique (PAN, LAN, WAN) et sécurisation des échanges Web via HTTPS.",
+        sections: [
+          {
+            title: "Classification des réseaux par étendue : PAN, LAN, WAN",
+            items: [
+              "<strong>PAN (Personal Area Network — Réseau personnel) :</strong> Interconnecte les appareils personnels d'un individu sur quelques mètres (ordinateur portable, smartphone, montre connectée, souris sans fil) via <strong>Bluetooth</strong>, USB ou partage de connexion.",
+              "<strong>LAN (Local Area Network — Réseau local) :</strong> Réseau limité à un espace restreint (logement, entreprise, campus de l'<strong>ISET'Com</strong>). Les postes sont reliés par câbles <strong>Ethernet (RJ45)</strong> à un commutateur (<em>Switch</em>) ou sans fil via un point d'accès <strong>Wi-Fi</strong>.",
+              "<strong>WAN (Wide Area Network — Réseau étendu) :</strong> Interconnecte plusieurs réseaux LAN sur de très longues distances (villes, pays, continents) grâce aux <strong>routeurs</strong> et aux dorsales en fibre optique. <strong>Internet</strong> est le plus vaste réseau WAN mondial."
+            ]
+          },
+          {
+            title: "Adressage réseau & Protocoles Web (HTTP / HTTPS)",
+            items: [
+              "<strong>Identification des machines :</strong> Chaque carte réseau possède une <em>adresse MAC</em> physique unique et reçoit une <em>adresse IP</em> logique (ex. <code>192.168.1.20</code> en IPv4) attribuée automatiquement par un serveur <strong>DHCP</strong>. Le service <strong>DNS</strong> joue le rôle d'annuaire en traduisant une URL (<code>www.isetcom.rnu.tn</code>) en adresse IP.",
+              "<strong>Protocole HTTP :</strong> Protocole de communication entre le navigateur (<em>Client</em>) et le serveur hébergeant un site web (requête GET/POST → réponse HTML). Les données circulent <strong>en clair</strong>.",
+              "<strong>Protocole HTTPS (HTTP Secure) :</strong> Associe HTTP au protocole de chiffrement <strong>TLS (ex-SSL)</strong> et à un <em>certificat numérique</em> vérifié. Il garantit que personne ne peut lire ni modifier les données (mots de passe, coordonnées) durant leur transit."
+            ]
+          }
+        ],
+        takeaway: "Du PAN personnel au WAN mondial, chaque échange repose sur un adressage rigoureux (IP/DNS) et exige le protocole chiffré HTTPS dès que des données sensibles transitent sur le Web."
+      },
+      {
+        id: "security",
+        num: "Cours 06",
+        step: "Étape 06 · Protection & Cybersécurité",
+        domain: "Données & Sécurité",
+        badge: "Cybersécurité",
+        title: "Sécurité des données & Cybersécurité",
+        summary: "Protéger ses équipements, comptes et données personnelles : triade CID, détection du phishing, lutte contre les malwares (virus, ver, cheval de Troie, spyware), pare-feu, mots de passe, MFA et gestion des traces.",
+        tags: ["Triade CID", "Phishing", "Malwares", "Pare-feu & Antivirus", "MFA & Traces"],
+        svgThumb: `
+          <svg viewBox="0 0 320 130" fill="none">
+            <path d="M160 16 L220 38 V72 C220 98 192 112 160 118 C128 112 100 98 100 72 V38 L160 16 Z" fill="rgba(52,211,153,0.12)" stroke="#34d399" stroke-width="2"/>
+            <path d="M144 68 L155 79 L178 54" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="20" y="34" width="66" height="22" rx="6" stroke="#f87171"/><text x="53" y="48" text-anchor="middle" fill="#f87171" font-size="8">Phishing</text>
+            <rect x="20" y="74" width="66" height="22" rx="6" stroke="#f87171"/><text x="53" y="88" text-anchor="middle" fill="#f87171" font-size="8">Malwares</text>
+            <rect x="234" y="34" width="66" height="22" rx="6" stroke="#38bdf8"/><text x="267" y="48" text-anchor="middle" fill="#38bdf8" font-size="8">MFA / AES</text>
+            <rect x="234" y="74" width="66" height="22" rx="6" stroke="#38bdf8"/><text x="267" y="88" text-anchor="middle" fill="#38bdf8" font-size="8">Pare-feu</text>
+          </svg>`,
+        diagramSvg: `
+          <svg viewBox="0 0 760 240" width="100%" height="auto" fill="none">
+            <rect x="20" y="16" width="225" height="208" rx="12" fill="rgba(248,113,113,0.08)" stroke="#f87171"/>
+            <text x="132" y="40" text-anchor="middle" fill="#f87171" font-family="JetBrains Mono" font-size="11" font-weight="700">MENACES & ATTAQUES</text>
+            <text x="35" y="65" fill="var(--text)" font-size="11.5">• <tspan font-weight="700">Phishing :</tspan> usurpation d'identité</text>
+            <text x="35" y="87" fill="var(--text)" font-size="11.5">• <tspan font-weight="700">Virus :</tspan> parasite un exécutable</text>
+            <text x="35" y="109" fill="var(--text)" font-size="11.5">• <tspan font-weight="700">Ver :</tspan> se propage seul sur réseau</text>
+            <text x="35" y="131" fill="var(--text)" font-size="11.5">• <tspan font-weight="700">Cheval de Troie :</tspan> porte dérobée</text>
+            <text x="35" y="153" fill="var(--text)" font-size="11.5">• <tspan font-weight="700">Spyware :</tspan> espionnage données</text>
+            <text x="35" y="175" fill="var(--text)" font-size="11.5">• <tspan font-weight="700">Spam / Hoax :</tspan> pourriel & canular</text>
+            <text x="35" y="205" fill="#f87171" font-family="JetBrains Mono" font-size="9.5">Ingénierie sociale & failles</text>
+
+            <rect x="275" y="36" width="210" height="168" rx="16" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="2"/>
+            <text x="380" y="64" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="12" font-weight="700">BARRIÈRES ACTIVES</text>
+            <text x="380" y="90" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">Pare-feu (Firewall)</text>
+            <text x="380" y="106" text-anchor="middle" fill="var(--text-muted)" font-size="10">Filtre le trafic réseau entrant/sortant</text>
+            <line x1="300" y1="120" x2="460" y2="120" stroke="#38bdf8" stroke-opacity="0.35"/>
+            <text x="380" y="142" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">Antivirus & Mises à jour</text>
+            <text x="380" y="158" text-anchor="middle" fill="var(--text-muted)" font-size="10">Base de signatures virales & veille</text>
+            <text x="380" y="186" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono" font-size="10">« Vous êtes le 1er antivirus »</text>
+
+            <rect x="515" y="16" width="225" height="208" rx="12" fill="rgba(52,211,153,0.08)" stroke="#34d399"/>
+            <text x="627" y="40" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono" font-size="11" font-weight="700">PROTECTION & VIE PRIVÉE</text>
+            <text x="530" y="65" fill="var(--text)" font-size="11.5">• <tspan font-weight="700">Triade CID :</tspan> Confidentialité,</text>
+            <text x="538" y="81" fill="var(--text)" font-size="11.5">Intégrité, Disponibilité</text>
+            <text x="530" y="105" fill="var(--text)" font-size="11.5">• <tspan font-weight="700">Mots de passe</tspan> longs + <tspan font-weight="700">MFA</tspan></text>
+            <text x="530" y="129" fill="var(--text)" font-size="11.5">• <tspan font-weight="700">Chiffrement</tspan> (archive AES-256)</text>
+            <text x="530" y="153" fill="var(--text)" font-size="11.5">• <tspan font-weight="700">Traces :</tspan> cookies, cache, historique</text>
+            <text x="530" y="177" fill="var(--text)" font-size="11.5">• <tspan font-weight="700">Droits fichiers :</tspan> Lecture seule</text>
+            <text x="530" y="205" fill="#34d399" font-family="JetBrains Mono" font-size="9.5">Minimisation des données personnelles</text>
+          </svg>`,
+        caption: "Schéma 06 — Cartographie des cybermenaces, filtrage réseau (Pare-feu / Antivirus) et protection des données personnelles.",
+        sections: [
+          {
+            title: "Piliers de sécurité & Typologie des menaces",
+            items: [
+              "<strong>Triade C.I.D :</strong> <em>Confidentialité</em> (accès réservé aux personnes autorisées), <em>Intégrité</em> (données exactes et non altérées), <em>Disponibilité</em> (accès garanti en temps voulu).",
+              "<strong>Hameçonnage (Phishing) :</strong> Courriel ou site frauduleux imitant un organisme officiel pour soutirer des identifiants via une urgence artificielle.",
+              "<strong>Logiciels malveillants (Malwares) :</strong> <em>Virus</em> (infecte un programme exécutable), <em>Ver</em> (se propage seul via le réseau), <em>Cheval de Troie</em> (programme apparemment sain cachant une porte dérobée), <em>Spyware</em> (espionne l'activité)."
+            ]
+          },
+          {
+            title: "Défenses techniques & Maîtrise des traces numériques",
+            items: [
+              "<strong>Authentification forte :</strong> Mots de passe longs, uniques (gestionnaire de mots de passe) combinés à l'<strong>authentification multifacteur (MFA / 2FA)</strong>.",
+              "<strong>Antivirus vs Pare-feu :</strong> L'antivirus analyse les fichiers via une base de <em>signatures virales</em> ; le pare-feu (firewall) filtre les connexions réseau entrantes et sortantes.",
+              "<strong>Maîtrise des traces :</strong> Contrôler les <em>cookies</em>, vider le cache/historique sur poste partagé et utiliser la navigation privée."
+            ]
+          }
+        ],
+        takeaway: "La sécurité numérique repose sur une défense en profondeur : mises à jour régulières, mots de passe uniques avec MFA, sauvegardes externes et vigilance face aux liens suspects."
+      },
+      {
+        id: "wordtypo",
+        num: "Cours 07",
+        step: "Étape 07 · Rédaction & Normes Académiques",
+        domain: "Communication & Rédaction",
+        badge: "Word & Typographie",
+        title: "Normes Typographiques & Rapport de Stage sur Word",
+        summary: "Appliquer rigoureusement les règles typographiques françaises (ponctuation simple et double, espaces insécables, majuscules accentuées) et structurer professionnellement un rapport de stage sous Word (styles, sommaire, sauts de section, pagination, export PDF).",
+        tags: ["Ponctuation & Espaces", "Majuscules accentuées", "Styles & Sommaire", "Sauts de section", "Export PDF"],
+        svgThumb: `
+          <svg viewBox="0 0 320 130" fill="none">
+            <rect x="36" y="12" width="120" height="106" rx="8" fill="rgba(251,191,36,0.08)" stroke="#fbbf24" stroke-width="1.5"/>
+            <text x="50" y="32" fill="#fbbf24" font-family="JetBrains Mono" font-size="8.5" font-weight="700">1. CHAPITRE I</text>
+            <rect x="50" y="40" width="90" height="5" rx="2.5" fill="currentColor" fill-opacity="0.45"/>
+            <rect x="50" y="50" width="92" height="4" rx="2" fill="currentColor" fill-opacity="0.25"/>
+            <rect x="50" y="58" width="92" height="4" rx="2" fill="currentColor" fill-opacity="0.25"/>
+            <rect x="50" y="70" width="70" height="24" rx="4" stroke="#38bdf8" stroke-dasharray="2 2"/>
+            <text x="85" y="85" text-anchor="middle" fill="#38bdf8" font-size="7">Figure 1 : Légende</text>
+            <text x="142" y="110" text-anchor="end" fill="#34d399" font-family="JetBrains Mono" font-size="7.5">p. 1</text>
+
+            <rect x="172" y="18" width="124" height="94" rx="8" fill="rgba(56,189,248,0.08)" stroke="#38bdf8"/>
+            <text x="234" y="38" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="8.5" font-weight="700">RÈGLES TYPO</text>
+            <text x="184" y="58" fill="var(--text)" font-family="JetBrains Mono" font-size="8">mot, mot. (0 av / 1 ap)</text>
+            <text x="184" y="75" fill="#fbbf24" font-family="JetBrains Mono" font-size="8">mot : mot ! (1 av / 1 ap)</text>
+            <text x="184" y="92" fill="#34d399" font-family="JetBrains Mono" font-size="8">É, À, Ç + 100 Mo</text>
+          </svg>`,
+        diagramSvg: `
+          <svg viewBox="0 0 760 255" width="100%" height="auto" fill="none">
+            <!-- Panneau Gauche : Normes Typographiques -->
+            <rect x="18" y="14" width="350" height="226" rx="12" fill="rgba(251,191,36,0.07)" stroke="#fbbf24" stroke-width="1.6"/>
+            <text x="34" y="38" fill="#fbbf24" font-family="JetBrains Mono" font-size="11" font-weight="700">1. NORMES TYPOGRAPHIQUES FRANÇAISES</text>
+            <line x1="18" y1="48" x2="368" y2="48" stroke="#fbbf24" stroke-opacity="0.3"/>
+            <text x="34" y="68" fill="var(--text)" font-size="11.5"><tspan font-weight="700" fill="#34d399">• Ponctuation simple (. ,) :</tspan> 0 espace avant, 1 après.</text>
+            <text x="34" y="90" fill="var(--text)" font-size="11.5"><tspan font-weight="700" fill="#38bdf8">• Ponctuation double (; : ! ?) :</tspan> 1 espace fine</text>
+            <text x="46" y="106" fill="var(--text-muted)" font-size="10.5">insécable (Ctrl+Maj+Espace) avant, 1 espace après.</text>
+            <text x="34" y="128" fill="var(--text)" font-size="11.5"><tspan font-weight="700">• Guillemets français :</tspan> « texte » (espaces intérieures).</text>
+            <text x="34" y="150" fill="var(--text)" font-size="11.5"><tspan font-weight="700">• Majuscules accentuées :</tspan> É, À, È, Ç obligatoires.</text>
+            <text x="34" y="172" fill="var(--text)" font-size="11.5"><tspan font-weight="700">• Unités & Abréviations :</tspan> 20 Mo, 15 %, M., Mme, etc.</text>
+            <text x="34" y="194" fill="var(--text)" font-size="11.5"><tspan font-weight="700">• Sigles :</tspan> ISET'Com, HTTP, SSD (sans points internes).</text>
+            <text x="34" y="222" fill="#fbbf24" font-family="JetBrains Mono" font-size="9.5">Espace insécable = empêche la coupure en fin de ligne.</text>
+
+            <!-- Panneau Droit : Architecture Rapport Word -->
+            <rect x="388" y="14" width="354" height="226" rx="12" fill="rgba(56,189,248,0.08)" stroke="#38bdf8" stroke-width="1.6"/>
+            <text x="404" y="38" fill="#38bdf8" font-family="JetBrains Mono" font-size="11" font-weight="700">2. MISE EN FORME RAPPORT DE STAGE (WORD)</text>
+            <line x1="388" y1="48" x2="742" y2="48" stroke="#38bdf8" stroke-opacity="0.3"/>
+            <text x="404" y="68" fill="var(--text)" font-size="11.5"><tspan font-weight="700">① Structure :</tspan> Page de garde → Remerciements →</text>
+            <text x="418" y="84" fill="var(--text-muted)" font-size="10.5">Sommaire → Intro → Chapitres → Conclusion → Biblio.</text>
+            <text x="404" y="106" fill="var(--text)" font-size="11.5"><tspan font-weight="700" fill="#a78bfa">② Styles hiérarchiques :</tspan> Titre 1, Titre 2, Titre 3 →</text>
+            <text x="418" y="122" fill="var(--text-muted)" font-size="10.5">génère la Table des matières automatique.</text>
+            <text x="404" y="144" fill="var(--text)" font-size="11.5"><tspan font-weight="700">③ Paragraphes :</tspan> Police 11–12 pt, interligne 1,15/1,5,</text>
+            <text x="418" y="160" fill="var(--text-muted)" font-size="10.5">texte justifié (Ctrl+J), marges 2,5 cm, espacement 6 pt.</text>
+            <text x="404" y="182" fill="var(--text)" font-size="11.5"><tspan font-weight="700" fill="#34d399">④ Sauts de section :</tspan> Page de garde sans numéro,</text>
+            <text x="418" y="198" fill="var(--text-muted)" font-size="10.5">liminaires en romain (i, ii) et corps en arabe (1, 2, 3).</text>
+            <text x="404" y="222" fill="#34d399" font-family="JetBrains Mono" font-size="9.5">Légendes auto (Figures/Tableaux) + Export PDF final.</text>
+          </svg>`,
+        caption: "Schéma 07 — Règles typographiques françaises et architecture professionnelle d'un rapport de stage sous Microsoft Word.",
+        sections: [
+          {
+            title: "Normes typographiques françaises indispensables",
+            items: [
+              "<strong>Règle des espaces autour de la ponctuation :</strong> Les <em>signes simples</em> (point <code>.</code>, virgule <code>,</code>) ne prennent <strong>pas d'espace avant</strong> et une espace après. Les <em>signes doubles</em> (<code>;</code>, <code>:</code>, <code>!</code>, <code>?</code>) exigent une <strong>espace fine insécable avant</strong> (<code>Ctrl + Maj + Espace</code>) et une espace après.",
+              "<strong>Guillemets, parenthèses et tirets :</strong> Les guillemets français (<code>« texte »</code>) prennent une espace insécable à l'intérieur ; les parenthèses et crochets (<code>(texte)</code>) n'ont pas d'espace intérieure.",
+              "<strong>Majuscules accentuées & Unités :</strong> En français, l'accent a pleine valeur orthographique sur les capitales (<code>É</code>tat, <code>À</code> propos, <code>Ç</code>a). Les nombres et unités sont séparés par une espace insécable (<code>25 Mo</code>, <code>100 %</code>), et les abréviations usuelles s'écrivent <code>M.</code>, <code>Mme</code>, <code>etc.</code> (jamais suivi de <code>...</code>)."
+            ]
+          },
+          {
+            title: "Mise en forme professionnelle d'un rapport de stage sur Word",
+            items: [
+              "<strong>Utilisation obligatoire des Styles :</strong> Ne jamais mettre en forme les titres manuellement (gras + taille) : appliquer les styles intégrés (<code>Titre 1</code>, <code>Titre 2</code>, <code>Titre 3</code>, <code>Normal</code>) afin de générer et actualiser en un clic la <strong>Table des matières</strong> (<em>Références > Table des matières</em>).",
+              "<strong>Calibration typographique du corps de texte :</strong> Police sobre et lisible (Calibri, Arial, Georgia ou Times New Roman en 11 ou 12 pt), alignement <strong>Justifié</strong> (<code>Ctrl + J</code>), interligne <code>1,15</code> à <code>1,5</code>, espacement après paragraphe de <code>6 pt</code> et marges normales (<code>2,5 cm</code>).",
+              "<strong>Sauts de section & Pagination différenciée :</strong> Insérer un <em>Saut de section (Page suivante)</em> et désactiver <em>« Lier au précédent »</em> dans l'en-tête/pied de page pour : 1) ne pas numéroter la page de garde ; 2) paginer les pages liminaires en chiffres romains (<code>i, ii, iii</code>) ; 3) démarrer la numérotation arabe à <code>1</code> dès l'Introduction.",
+              "<strong>Légendes, Veuves/Orphelines & Export PDF :</strong> Numéroter chaque figure et tableau via <em>Références > Insérer une légende</em> pour générer la table des illustrations, activer l'option <em>Éviter veuves et orphelines</em>, puis exporter le rapport en <strong>PDF</strong> avant dépôt."
+            ]
+          }
+        ],
+        takeaway: "Un rapport de stage d'excellence associe le respect strict de la typographie française (espaces insécables, majuscules accentuées) à l'automatisation native de Word (Styles, sauts de section et sommaire dynamique)."
+      },
+      {
+        id: "ai",
+        num: "Cours 08",
+        step: "Étape 08 · Culture & IA Générative",
+        domain: "Intelligence Artificielle",
+        badge: "Intelligence Artificielle",
+        title: "Intelligence Artificielle (IA) & Usages Responsables",
+        summary: "Comprendre les fondements de l'IA moderne (Machine Learning, Deep Learning, grands modèles de langage LLM), ses applications académiques, et exercer son esprit critique face aux hallucinations, biais et enjeux éthiques.",
+        tags: ["Machine Learning", "LLM & Générative", "Esprit critique", "Hallucinations", "Éthique & Sobriété"],
+        svgThumb: `
+          <svg viewBox="0 0 320 130" fill="none">
+            <circle cx="65" cy="35" r="9" fill="#a78bfa"/><circle cx="65" cy="65" r="9" fill="#a78bfa"/><circle cx="65" cy="95" r="9" fill="#a78bfa"/>
+            <circle cx="160" cy="45" r="11" fill="#38bdf8"/><circle cx="160" cy="85" r="11" fill="#38bdf8"/>
+            <circle cx="255" cy="65" r="14" fill="#34d399"/>
+            <g stroke="currentColor" stroke-opacity="0.28" stroke-width="1.3">
+              <line x1="74" y1="35" x2="149" y2="45"/><line x1="74" y1="35" x2="149" y2="85"/>
+              <line x1="74" y1="65" x2="149" y2="45"/><line x1="74" y1="65" x2="149" y2="85"/>
+              <line x1="74" y1="95" x2="149" y2="45"/><line x1="74" y1="95" x2="149" y2="85"/>
+              <line x1="171" y1="45" x2="241" y2="65"/><line x1="171" y1="85" x2="241" y2="65"/>
+            </g>
+            <text x="160" y="118" text-anchor="middle" fill="#a78bfa" font-family="JetBrains Mono" font-size="9">Données → Apprentissage → Prédiction</text>
+          </svg>`,
+        diagramSvg: `
+          <svg viewBox="0 0 760 230" width="100%" height="auto" fill="none">
+            <rect x="20" y="25" width="195" height="110" rx="12" fill="rgba(56,189,248,0.1)" stroke="#38bdf8"/>
+            <text x="117" y="50" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="11" font-weight="700">1. DONNÉES MASSIVES</text>
+            <text x="117" y="74" text-anchor="middle" fill="var(--text)" font-size="11.5">Textes, images, code, sons</text>
+            <text x="117" y="95" text-anchor="middle" fill="var(--text-muted)" font-size="10">Qualité & diversité cruciales</text>
+            <text x="117" y="115" text-anchor="middle" fill="#fbbf24" font-size="10">(Attention aux biais)</text>
+
+            <path d="M220 80 L270 80" stroke="#a78bfa" stroke-width="2.5"/>
+
+            <rect x="275" y="25" width="210" height="110" rx="12" fill="rgba(167,139,250,0.12)" stroke="#a78bfa" stroke-width="2"/>
+            <text x="380" y="50" text-anchor="middle" fill="#a78bfa" font-family="JetBrains Mono" font-size="11" font-weight="700">2. MODÈLE & ENTRAÎNEMENT</text>
+            <text x="380" y="74" text-anchor="middle" fill="var(--text)" font-size="11.5">Machine Learning & Réseaux</text>
+            <text x="380" y="95" text-anchor="middle" fill="var(--text)" font-size="11.5">LLM (Modèles de langage)</text>
+            <text x="380" y="116" text-anchor="middle" fill="var(--text-muted)" font-size="10">Calcul probabiliste de tokens</text>
+
+            <path d="M490 80 L540 80" stroke="#34d399" stroke-width="2.5"/>
+
+            <rect x="545" y="25" width="195" height="110" rx="12" fill="rgba(52,211,153,0.1)" stroke="#34d399"/>
+            <text x="642" y="50" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono" font-size="11" font-weight="700">3. GÉNÉRATION & ACTION</text>
+            <text x="642" y="74" text-anchor="middle" fill="var(--text)" font-size="11.5">Synthèse, traduction, aide</text>
+            <text x="642" y="95" text-anchor="middle" fill="var(--text-muted)" font-size="10">Vérification humaine requise</text>
+            <text x="642" y="115" text-anchor="middle" fill="#f87171" font-size="10">(Risque d'hallucinations)</text>
+
+            <rect x="20" y="152" width="720" height="62" rx="12" fill="rgba(167,139,250,0.07)" stroke="#a78bfa"/>
+            <text x="40" y="176" fill="#a78bfa" font-family="JetBrains Mono" font-size="11" font-weight="700">4 RÈGLES D'OR DE L'ÉTUDIANT RESPONSABLE</text>
+            <text x="40" y="198" fill="var(--text)" font-size="11.5">① Vérifier les sources (anti-hallucination)   ② Ne jamais saisir de données personnelles/confidentielles   ③ Respecter le droit d'auteur   ④ Sobriété numérique</text>
+          </svg>`,
+        caption: "Schéma 08 — Fonctionnement probabiliste de l'Intelligence Artificielle et cadre d'usage responsable à l'université.",
+        sections: [
+          {
+            title: "Comment fonctionne l'Intelligence Artificielle ?",
+            items: [
+              "<strong>De l'algorithme classique au Machine Learning :</strong> Contrairement à un programme aux règles fixes, l'apprentissage automatique extrait des modèles statistiques à partir d'exemples.",
+              "<strong>IA Générative & LLM :</strong> Les grands modèles de langage (Large Language Models) prédisent mot après mot (tokens) la suite la plus probable d'un texte sans posséder de conscience ni de compréhension réelle.",
+              "<strong>Applications concrètes :</strong> Aide à la reformulation, structuration d'idées, traduction, analyse de données, débogage de code et tutorat personnalisé."
+            ]
+          },
+          {
+            title: "Limites, Esprit critique & Enjeux éthiques",
+            items: [
+              "<strong>Hallucinations :</strong> L'IA peut inventer des faits, des citations ou des références bibliographiques avec un ton très assuré. La vérification croisée est obligatoire.",
+              "<strong>Biais algorithmiques :</strong> Si les données d'entraînement contiennent des stéréotypes, le modèle les reproduit.",
+              "<strong>Confidentialité & Sobriété :</strong> Ne jamais coller de mots de passe, données médicales ou documents internes dans une IA publique, et limiter les requêtes inutiles (coût énergétique des datacenters)."
+            ]
+          }
+        ],
+        takeaway: "L'IA est un copilote puissant pour accélérer le travail intellectuel, mais l'humain reste seul responsable de la véracité, de l'éthique et de la qualité finale."
+      },
+      {
+        id: "prompt",
+        num: "Cours 09",
+        step: "Étape 09 · Création & Interaction IA",
+        domain: "Intelligence Artificielle",
+        badge: "Prompt Engineering",
+        title: "Comment écrire un bon prompt (R.C.T.F.C)",
+        summary: "Maîtriser l'art du Prompt Engineering grâce à la méthode structurée R.C.T.F.C (Rôle, Contexte, Tâche, Format, Contraintes), aux exemples (Few-Shot) et à l'itération progressive.",
+        tags: ["Méthode R.C.T.F.C", "Contexte & Rôle", "Format de sortie", "Few-Shot", "Itération"],
+        svgThumb: `
+          <svg viewBox="0 0 320 130" fill="none">
+            <rect x="24" y="14" width="272" height="20" rx="6" fill="rgba(167,139,250,0.22)" stroke="#a78bfa"/>
+            <text x="160" y="27" text-anchor="middle" fill="#a78bfa" font-family="JetBrains Mono" font-size="9" font-weight="700">R — RÔLE (Persona expert)</text>
+            <rect x="38" y="38" width="244" height="20" rx="6" fill="rgba(56,189,248,0.2)" stroke="#38bdf8"/>
+            <text x="160" y="51" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="9" font-weight="700">C — CONTEXTE (Situation & cible)</text>
+            <rect x="52" y="62" width="216" height="20" rx="6" fill="rgba(52,211,153,0.2)" stroke="#34d399"/>
+            <text x="160" y="75" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono" font-size="9" font-weight="700">T — TÂCHE (Verbe d'action précis)</text>
+            <rect x="66" y="86" width="188" height="20" rx="6" fill="rgba(251,191,36,0.2)" stroke="#fbbf24"/>
+            <text x="160" y="99" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono" font-size="9" font-weight="700">F + C — FORMAT & CONTRAINTES</text>
+          </svg>`,
+        diagramSvg: `
+          <svg viewBox="0 0 760 245" width="100%" height="auto" fill="none">
+            <rect x="20" y="20" width="280" height="195" rx="12" fill="rgba(248,113,113,0.08)" stroke="#f87171"/>
+            <text x="160" y="46" text-anchor="middle" fill="#f87171" font-family="JetBrains Mono" font-size="11" font-weight="700">❌ PROMPT VAGUE (À ÉVITER)</text>
+            <rect x="38" y="64" width="244" height="58" rx="8" fill="var(--surface-solid)" stroke="#f87171" stroke-opacity="0.5"/>
+            <text x="50" y="88" fill="var(--text)" font-family="JetBrains Mono" font-size="11">« Parle-moi des réseaux</text>
+            <text x="50" y="106" fill="var(--text)" font-family="JetBrains Mono" font-size="11">informatiques. »</text>
+            <text x="38" y="148" fill="var(--text-muted)" font-size="11.5">Résultat : réponse trop générale,</text>
+            <text x="38" y="166" fill="var(--text-muted)" font-size="11.5">mal structurée, niveau inadapté</text>
+            <text x="38" y="184" fill="var(--text-muted)" font-size="11.5">et sans format exploitable.</text>
+
+            <path d="M310 118 L365 118" stroke="#34d399" stroke-width="3"/>
+            <text x="337" y="106" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono" font-size="9" font-weight="700">R.C.T.F.C</text>
+
+            <rect x="375" y="20" width="365" height="195" rx="12" fill="rgba(52,211,153,0.09)" stroke="#34d399" stroke-width="1.8"/>
+            <text x="557" y="45" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono" font-size="11" font-weight="700">✅ PROMPT INGÉNIERIE (OPTIMISÉ)</text>
+            <text x="392" y="70" fill="#a78bfa" font-family="JetBrains Mono" font-size="10.5"><tspan font-weight="700">[Rôle]</tspan> Tu es ingénieur réseau et formateur.</text>
+            <text x="392" y="92" fill="#38bdf8" font-family="JetBrains Mono" font-size="10.5"><tspan font-weight="700">[Contexte]</tspan> Pour des étudiants de L1 ISET'Com.</text>
+            <text x="392" y="114" fill="#34d399" font-family="JetBrains Mono" font-size="10.5"><tspan font-weight="700">[Tâche]</tspan> Compare PAN, LAN et WAN.</text>
+            <text x="392" y="136" fill="#fbbf24" font-family="JetBrains Mono" font-size="10.5"><tspan font-weight="700">[Format]</tspan> Tableau de 3 colonnes + 1 exemple.</text>
+            <text x="392" y="158" fill="var(--text)" font-family="JetBrains Mono" font-size="10.5"><tspan font-weight="700">[Contraintes]</tspan> Ton académique, max 160 mots.</text>
+            <text x="392" y="192" fill="#34d399" font-size="11" font-weight="600">→ Réponse ciblée, structurée et immédiatement utile !</text>
+          </svg>`,
+        caption: "Schéma 09 — Comparaison avant/après et anatomie des 5 piliers d'un prompt efficace (Rôle, Contexte, Tâche, Format, Contraintes).",
+        sections: [
+          {
+            title: "Les 5 piliers d'un prompt performant (Méthode R.C.T.F.C)",
+            items: [
+              "<strong>R — Rôle (Persona) :</strong> Définir l'expertise attendue (ex. <em>« Agis comme un ingénieur réseau »</em> ou <em>« Tu es un professeur d'université »</em>).",
+              "<strong>C — Contexte :</strong> Préciser l'objectif, le niveau d'étude et le public cible pour cadrer le niveau de vocabulaire.",
+              "<strong>T — Tâche précise :</strong> Utiliser des verbes d'action clairs (<em>comparer, synthétiser, structurer, corriger, diagnostiquer</em>).",
+              "<strong>F — Format de sortie :</strong> Imposer la structure souhaitée (tableau comparatif, liste à puces, plan détaillé, quiz QCM, email).",
+              "<strong>C — Contraintes & Ton :</strong> Fixer la longueur (nombre de mots), la langue, le ton (académique, concis) et ce qu'il faut éviter."
+            ]
+          },
+          {
+            title: "Techniques avancées : Few-Shot & Itération",
+            items: [
+              "<strong>Donner un exemple (Few-Shot Prompting) :</strong> Fournir 1 ou 2 modèles de la structure attendue permet à l'IA d'imiter exactement le style voulu.",
+              "<strong>Raffinement itératif :</strong> Considérer le premier résultat comme un brouillon et affiner par étapes (<em>« Rends le point 2 plus technique »</em>, <em>« Ajoute une colonne avantages/limites »</em>)."
+            ]
+          }
+        ],
+        takeaway: "La qualité de la réponse d'une IA est directement proportionnelle à la clarté, la structure et le contexte fournis dans le prompt."
+      }
+    ];
+
+    /* ==========================================================================
+       QUESTIONS DU QUIZ COMPLET (10 QUESTIONS — TOUS LES 9 CHAPITRES)
+       ========================================================================== */
+    const QUIZ_DATA = [
+      {
+        q: "1. [Cours 01] Quelle action permet d'entraîner durablement le filtre anti-spam de votre messagerie face à un courriel indésirable ?",
+        opts: [
+          "Cliquer sur le lien « Se désabonner » tout en bas du spam suspect",
+          "Cliquer sur « Signaler comme spam / hameçonnage » et créer une règle de tri",
+          "Répondre à l'expéditeur pour lui demander d'arrêter"
+        ],
+        ans: 1,
+        exp: "Exact ! Signaler le message nourrit le filtre bayésien, tandis que cliquer sur un lien dans un spam confirme que votre adresse est active."
+      },
+      {
+        q: "2. [Cours 02] Quel raccourci clavier ouvre directement le Gestionnaire des tâches sous Windows pour fermer une application figée ?",
+        opts: ["Ctrl + Maj + Échap", "Alt + F4 + Suppr", "Windows + P"],
+        ans: 0,
+        exp: "Bravo ! Ctrl + Maj + Échap lance directement le Gestionnaire des tâches sans passer par l'écran de sécurité."
+      },
+      {
+        q: "3. [Cours 03] Dans le Gestionnaire de périphériques, que signifie un triangle jaune avec un point d'exclamation sur un composant ?",
+        opts: [
+          "Le périphérique est en mode économie d'énergie",
+          "Un pilote (driver) est manquant, obsolète ou en conflit matériel",
+          "Le disque dur est plein à 100 %"
+        ],
+        ans: 1,
+        exp: "Exact ! Ce symbole indique un problème de pilote (driver) qu'il faut mettre à jour ou réinstaller."
+      },
+      {
+        q: "4. [Cours 04] Quelle est la différence principale entre la mémoire vive (RAM) et un disque SSD ?",
+        opts: [
+          "La RAM est volatile (effacée à l'arrêt) tandis que le SSD assure un stockage persistant",
+          "La RAM conserve les fichiers après extinction mais le SSD les efface",
+          "Le SSD fonctionne grâce à des plateaux magnétiques tournants"
+        ],
+        ans: 0,
+        exp: "Parfait ! La RAM est une mémoire de travail ultra-rapide mais volatile, alors que le SSD (puces Flash NAND) conserve durablement les données."
+      },
+      {
+        q: "5. [Cours 05] Quelle typologie de réseau correspond à l'interconnexion des appareils d'un campus universitaire comme l'ISET'Com ?",
+        opts: [
+          "PAN (Personal Area Network)",
+          "LAN (Local Area Network)",
+          "WAN (Wide Area Network)"
+        ],
+        ans: 1,
+        exp: "Exact ! Le LAN couvre un bâtiment ou un campus via Ethernet (Switch/RJ45) et Wi-Fi. Le PAN est personnel (Bluetooth) et le WAN couvre un pays/Internet."
+      },
+      {
+        q: "6. [Cours 05] Quel avantage majeur offre le protocole HTTPS par rapport au protocole HTTP ?",
+        opts: [
+          "Il permet de télécharger des fichiers 10 fois plus gros",
+          "Il chiffre les échanges via TLS/SSL et authentifie le serveur grâce à un certificat numérique",
+          "Il fonctionne sans adresse IP ni serveur DNS"
+        ],
+        ans: 1,
+        exp: "Bravo ! HTTPS protège la confidentialité et l'intégrité des données échangées (mots de passe, formulaires) grâce au chiffrement TLS."
+      },
+      {
+        q: "7. [Cours 06] Comment appelle-t-on un logiciel malveillant qui se dissimule dans un programme d'apparence légitime pour ouvrir un accès caché ?",
+        opts: ["Un pare-feu (Firewall)", "Un cheval de Troie (Trojan)", "Un cookie de session"],
+        ans: 1,
+        exp: "Exact ! Le cheval de Troie trompe l'utilisateur en se faisant passer pour un logiciel sain afin d'installer une porte dérobée."
+      },
+      {
+        q: "8. [Cours 07] Selon les normes typographiques françaises, quelle est la règle d'espacement autour des signes doubles (; : ! ?) ?",
+        opts: [
+          "Aucune espace avant, une espace après",
+          "Une espace fine insécable avant, et une espace après",
+          "Une espace avant, aucune espace après"
+        ],
+        ans: 1,
+        exp: "Parfait ! Les signes doubles (; : ! ?) prennent toujours une espace fine insécable (Ctrl+Maj+Espace) avant et une espace après."
+      },
+      {
+        q: "9. [Cours 07] Sous Microsoft Word, quelle fonctionnalité permet d'avoir une page de garde sans numéro, des pages liminaires en chiffres romains (i, ii) et l'Introduction en page 1 ?",
+        opts: [
+          "L'insertion de Sauts de section (Page suivante) en désactivant « Lier au précédent »",
+          "L'appui répété sur la touche Entrée jusqu'à la page suivante",
+          "La mise en gras des numéros de page"
+        ],
+        ans: 0,
+        exp: "Excellent ! Les sauts de section permettent d'indépendantiser les en-têtes, pieds de page et formats de numérotation d'un rapport de stage."
+      },
+      {
+        q: "10. [Cours 08 & 09] Que signifie l'acronyme R.C.T.F.C pour rédiger un prompt efficace auprès d'une IA générative ?",
+        opts: [
+          "Rôle, Contexte, Tâche, Format, Contraintes",
+          "Réseau, Code, Texte, Fichier, Cloud",
+          "Recherche, Calcul, Tri, Filtrage, Compression"
+        ],
+        ans: 0,
+        exp: "20/20 ! Rôle, Contexte, Tâche précise, Format de sortie et Contraintes garantissent une réponse IA fiable, structurée et pertinente."
+      }
+    ];
+
+    /* ==========================================================================
+       INITIALISATION DU DOM & INTERACTIVITÉ
+       ========================================================================== */
+    document.addEventListener("DOMContentLoaded", () => {
+      initPreloader();
+      initTheme();
+      initCanvasNetwork();
+      initCursorAndScroll();
+      initArchitectureDiagram();
+      renderCoursesAndFilters();
+      renderTimeline();
+      initStudioTabs();
+      initTypoAndSpamTools();
+      initQuiz();
+      initModal();
+      initRevealObserver();
+    });
+
+    /* --- 1. PRELOADER --- */
+    function initPreloader() {
+      const pl = document.getElementById("preloader");
+      const num = document.getElementById("plNum");
+      const bar = document.getElementById("plBar");
+      let val = 0;
+      const timer = setInterval(() => {
+        val += Math.floor(Math.random() * 14) + 8;
+        if (val >= 100) {
+          val = 100;
+          clearInterval(timer);
+          setTimeout(() => pl.classList.add("is-done"), 260);
+        }
+        num.textContent = val;
+        bar.style.width = val + "%";
+      }, 45);
+    }
+
+    /* --- 2. MODE CLAIR / SOMBRE --- */
+    function initTheme() {
+      const btn = document.getElementById("themeBtn");
+      const saved = localStorage.getItem("lba_theme");
+      if (saved) document.documentElement.setAttribute("data-theme", saved);
+
+      btn.addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-theme");
+        const next = current === "light" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem("lba_theme", next);
+      });
+    }
+
+    /* --- 3. CANVAS PARTICULES CONNECTÉES --- */
+    function initCanvasNetwork() {
+      const canvas = document.getElementById("bg");
+      const ctx = canvas.getContext("2d");
+      let w, h, particles = [];
+      const mouse = { x: null, y: null };
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        const count = Math.min(68, Math.floor((w * h) / 21000));
+        particles = Array.from({ length: count }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
+          r: Math.random() * 1.8 + 1
+        }));
+      }
+
+      window.addEventListener("resize", resize);
+      window.addEventListener("mousemove", (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+      });
+      resize();
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        const isLight = document.documentElement.getAttribute("data-theme") === "light";
+        const dotColor = isLight ? "rgba(2, 132, 199, 0.45)" : "rgba(56, 189, 248, 0.5)";
+        const lineRgb = isLight ? "2, 132, 199" : "56, 189, 248";
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0 || p.x > w) p.vx *= -1;
+          if (p.y < 0 || p.y > h) p.vy *= -1;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = dotColor;
+          ctx.fill();
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const q = particles[j];
+            const dist = Math.hypot(p.x - q.x, p.y - q.y);
+            if (dist < 135) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.strokeStyle = `rgba(${lineRgb}, ${(1 - dist / 135) * 0.18})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+
+          if (mouse.x !== null) {
+            const mDist = Math.hypot(p.x - mouse.x, p.y - mouse.y);
+            if (mDist < 160) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(mouse.x, mouse.y);
+              ctx.strokeStyle = `rgba(${lineRgb}, ${(1 - mDist / 160) * 0.3})`;
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    /* --- 4. CURSEUR FLUIDE, NAVIGATION MOBILE & BARRE DE PROGRESSION --- */
+    function initCursorAndScroll() {
+      const ring = document.getElementById("curRing");
+      const dot = document.getElementById("curDot");
+      const label = document.getElementById("curLabel");
+      const progress = document.getElementById("progress");
+      const menuBtn = document.getElementById("menuBtn");
+      const nav = document.getElementById("nav");
+
+      let rx = 0, ry = 0, mx = 0, my = 0;
+
+      window.addEventListener("mousemove", (e) => {
+        mx = e.clientX;
+        my = e.clientY;
+        dot.style.left = mx + "px";
+        dot.style.top = my + "px";
+      });
+
+      function animateCursor() {
+        rx += (mx - rx) * 0.18;
+        ry += (my - ry) * 0.18;
+        ring.style.left = rx + "px";
+        ring.style.top = ry + "px";
+        requestAnimationFrame(animateCursor);
+      }
+      animateCursor();
+
+      document.addEventListener("mouseover", (e) => {
+        const target = e.target.closest("a, button, .card, .arch-node, .tl-item");
+        if (target) {
+          ring.classList.add("is-hover");
+          const txt = target.getAttribute("data-cursor");
+          if (txt) {
+            label.textContent = txt;
+            ring.classList.add("has-label");
+          } else {
+            ring.classList.remove("has-label");
+          }
+        } else {
+          ring.classList.remove("is-hover", "has-label");
+        }
+      });
+
+      window.addEventListener("scroll", () => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        progress.style.width = pct + "%";
+      });
+
+      menuBtn.addEventListener("click", () => {
+        const isOpen = nav.classList.toggle("open");
+        menuBtn.setAttribute("aria-expanded", isOpen);
+      });
+
+      nav.querySelectorAll("a").forEach(a => {
+        a.addEventListener("click", () => {
+          nav.classList.remove("open");
+          menuBtn.setAttribute("aria-expanded", "false");
+        });
+      });
+    }
+
+    /* --- 5. DIAGRAMME ARCHITECTURAL INTERACTIF (9 COURS) --- */
+    function initArchitectureDiagram() {
+      const nodes = document.querySelectorAll(".arch-node");
+      const links = document.querySelectorAll(".arch-link");
+      const titleEl = document.getElementById("archInfoTitle");
+      const descEl = document.getElementById("archInfoDesc");
+      const openBtn = document.getElementById("archOpenBtn");
+      let selectedId = null;
+
+      nodes.forEach((node, idx) => {
+        const courseId = node.getAttribute("data-course");
+        const course = COURSES.find(c => c.id === courseId);
+        if (!course) return;
+
+        const activate = () => {
+          selectedId = courseId;
+          links.forEach(l => l.classList.remove("active"));
+          const link = document.getElementById(`link-${idx + 1}`);
+          if (link) link.classList.add("active");
+
+          titleEl.textContent = `${course.num} — ${course.title} (${course.badge})`;
+          descEl.textContent = course.summary;
+          openBtn.style.display = "inline-flex";
+        };
+
+        node.addEventListener("mouseenter", activate);
+        node.addEventListener("click", () => {
+          activate();
+          openCourseModal(courseId);
+        });
+      });
+
+      openBtn.addEventListener("click", () => {
+        if (selectedId) openCourseModal(selectedId);
+      });
+    }
+
+    /* --- 6. GRILLE DES 9 COURS & FILTRES --- */
+    function renderCoursesAndFilters() {
+      const filtersEl = document.getElementById("filters");
+      const gridEl = document.getElementById("grid");
+      const countEl = document.getElementById("count");
+
+      const domains = ["Tous", "Système & Réseaux", "Données & Sécurité", "Communication & Rédaction", "Intelligence Artificielle"];
+      let activeDomain = "Tous";
+
+      function renderButtons() {
+        filtersEl.innerHTML = domains.map(d => `
+          <button type="button" class="filter-btn ${d === activeDomain ? 'active' : ''}" data-domain="${d}">${d}</button>
+        `).join("");
+
+        filtersEl.querySelectorAll(".filter-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            activeDomain = btn.getAttribute("data-domain");
+            renderButtons();
+            renderCards();
+          });
+        });
+      }
+
+      function renderCards() {
+        const filtered = activeDomain === "Tous"
+          ? COURSES
+          : COURSES.filter(c => c.domain === activeDomain);
+
+        countEl.textContent = `Affichage de ${filtered.length} cours sur ${COURSES.length} — Semestre 1`;
+
+        gridEl.innerHTML = filtered.map(course => `
+          <li class="card" data-id="${course.id}" data-cursor="Ouvrir" tabindex="0" role="button" aria-label="Ouvrir le cours ${course.title}">
+            <div>
+              <div class="card-top">
+                <span class="card-num">${course.num}</span>
+                <span class="card-pix">${course.badge}</span>
+              </div>
+              <div class="card-illustration" style="margin: 1rem 0;">
+                ${course.svgThumb}
+              </div>
+              <div class="card-body">
+                <h3>${course.title}</h3>
+                <p>${course.summary}</p>
+                <div class="card-tags">
+                  ${course.tags.map(t => `<span class="tag">${t}</span>`).join("")}
+                </div>
+              </div>
+            </div>
+            <div class="card-foot">
+              <span>Voir le schéma & la synthèse</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </div>
+          </li>
+        `).join("");
+
+        gridEl.querySelectorAll(".card").forEach(card => {
+          const id = card.getAttribute("data-id");
+          card.addEventListener("click", () => openCourseModal(id));
+          card.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              openCourseModal(id);
+            }
+          });
+        });
+      }
+
+      renderButtons();
+      renderCards();
+    }
+
+    /* --- 7. CHRONOLOGIE DU SEMESTRE 1 --- */
+    function renderTimeline() {
+      const tl = document.getElementById("tl");
+      const itemsHtml = COURSES.map(c => `
+        <li class="tl-item" data-id="${c.id}" data-cursor="Cours">
+          <div>
+            <span class="tl-date">${c.step} · ${c.domain}</span>
+            <h3 class="tl-title">${c.title}</h3>
+          </div>
+          <span class="mono" style="font-size:0.8rem; color:var(--accent);">${c.badge} →</span>
+        </li>
+      `).join("");
+      tl.insertAdjacentHTML("beforeend", itemsHtml);
+
+      tl.querySelectorAll(".tl-item").forEach(item => {
+        item.addEventListener("click", () => openCourseModal(item.getAttribute("data-id")));
+      });
+    }
+
+    /* --- 8. ONGLETS DE L'ATELIER PRATIQUE --- */
+    function initStudioTabs() {
+      const tabs = document.querySelectorAll(".studio-tab");
+      const panels = document.querySelectorAll(".studio-panel");
+
+      tabs.forEach(tab => {
+        tab.addEventListener("click", () => {
+          const targetId = tab.getAttribute("data-tab");
+          tabs.forEach(t => {
+            t.classList.remove("active");
+            t.setAttribute("aria-selected", "false");
+          });
+          panels.forEach(p => p.classList.remove("active"));
+
+          tab.classList.add("active");
+          tab.setAttribute("aria-selected", "true");
+          document.getElementById(targetId).classList.add("active");
+        });
+      });
+    }
+
+    /* --- 9. VÉRIFICATEUR TYPOGRAPHIQUE & INSPECTEUR ANTI-SPAM --- */
+    function initTypoAndSpamTools() {
+      const typoInput = document.getElementById("typoInput");
+      const checkTypoBtn = document.getElementById("checkTypoBtn");
+      const typoResults = document.getElementById("typoResults");
+
+      function runTypoCheck() {
+        const txt = typoInput.value;
+        const issues = [];
+
+        if (/[^\s\u00A0\u202F][;:!?]/.test(txt)) {
+          issues.push("Signe double (; : ! ?) détecté sans espace insécable avant.");
+        }
+        if (/[;:!?][A-Za-zÀ-ÿ]/.test(txt)) {
+          issues.push("Espace manquante après un signe de ponctuation double (; : ! ?).");
+        }
+        if (/\b(Ecole|Etat|A propos|Ca)\b/.test(txt)) {
+          issues.push("Majuscule non accentuée détectée (ex. « École », « État », « À propos », « Ça »).");
+        }
+        if (/\bdebit\b/i.test(txt)) {
+          issues.push("Accent manquant sur « débit ».");
+        }
+
+        const corrected = txt
+          .replace(/\bEcole\b/g, "École")
+          .replace(/\bEtat\b/g, "État")
+          .replace(/\bdebit\b/g, "débit")
+          .replace(/([^\s\u00A0\u202F])([;:!?])/g, "$1\u00A0$2")
+          .replace(/([;:!?])([^\s\u00A0\u202F»)\]])/g, "$1 $2");
+
+        typoResults.innerHTML =
+          issues.map(msg => `<div class="typo-issue">⚠️ ${msg}</div>`).join("") +
+          `<div class="typo-ok"><strong>Version corrigée aux normes :</strong><br>${corrected}</div>`;
+      }
+
+      checkTypoBtn.addEventListener("click", runTypoCheck);
+      runTypoCheck();
+
+      const revealSpamBtn = document.getElementById("revealSpamBtn");
+      const spamRuleBox = document.getElementById("spamRuleBox");
+      revealSpamBtn.addEventListener("click", () => {
+        document.querySelectorAll("[data-flag]").forEach(el => { el.hidden = false; });
+        spamRuleBox.style.display = "block";
+        revealSpamBtn.textContent = "Indices révélés ✓";
+      });
+    }
+
+    /* --- 11. MINI-QUIZ DIAGNOSTIC COMPLET (10 QUESTIONS) --- */
+    function initQuiz() {
+      let idx = 0;
+      let score = 0;
+      let answered = false;
+      const qEl = document.getElementById("quizQuestion");
+      const optsEl = document.getElementById("quizOptions");
+      const fbEl = document.getElementById("quizFeedback");
+      const progEl = document.getElementById("quizProgress");
+      const scoreBadge = document.getElementById("quizScoreBadge");
+      const nextBtn = document.getElementById("nextQuizBtn");
+      const resetBtn = document.getElementById("resetQuizBtn");
+
+      function renderQ() {
+        answered = false;
+        const item = QUIZ_DATA[idx];
+        qEl.textContent = item.q;
+        progEl.textContent = `Question ${idx + 1} / ${QUIZ_DATA.length}`;
+        fbEl.style.display = "none";
+        resetBtn.style.display = "none";
+        nextBtn.textContent = idx === QUIZ_DATA.length - 1 ? "Voir le bilan final →" : "Question suivante →";
+
+        optsEl.innerHTML = item.opts.map((opt, i) => `
+          <button type="button" class="quiz-opt" data-idx="${i}">${opt}</button>
+        `).join("");
+
+        optsEl.querySelectorAll(".quiz-opt").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (answered) return;
+            answered = true;
+            const chosen = Number(btn.getAttribute("data-idx"));
+            if (chosen === item.ans) {
+              score++;
+              scoreBadge.textContent = `Score : ${score} / ${QUIZ_DATA.length}`;
+            }
+            optsEl.querySelectorAll(".quiz-opt").forEach((b, bIdx) => {
+              b.disabled = true;
+              if (bIdx === item.ans) b.classList.add("correct");
+              else if (bIdx === chosen) b.classList.add("wrong");
+            });
+            fbEl.textContent = item.exp;
+            fbEl.style.display = "block";
+          });
+        });
+      }
+
+      nextBtn.addEventListener("click", () => {
+        if (idx < QUIZ_DATA.length - 1) {
+          idx++;
+          renderQ();
+        } else {
+          const note20 = score * 2;
+          qEl.textContent = `Bilan de l'auto-évaluation : ${score} / ${QUIZ_DATA.length} bonnes réponses — Note équivalente : ${note20} / 20 !`;
+          optsEl.innerHTML = "";
+          fbEl.textContent = note20 >= 16
+            ? "Félicitations ! Maîtrise complète des 9 chapitres d'Environnement Numérique (Semestre 1)."
+            : "Très bon entraînement ! N'hésite pas à relire les fiches de cours détaillées pour viser le 20/20.";
+          fbEl.style.display = "block";
+          resetBtn.style.display = "inline-flex";
+        }
+      });
+
+      resetBtn.addEventListener("click", () => {
+        idx = 0;
+        score = 0;
+        scoreBadge.textContent = `Score : 0 / ${QUIZ_DATA.length}`;
+        renderQ();
+      });
+
+      renderQ();
+    }
+
+    /* --- 12. MODALE DÉTAILLÉE DE COURS --- */
+    function openCourseModal(courseId) {
+      const course = COURSES.find(c => c.id === courseId);
+      if (!course) return;
+
+      const modal = document.getElementById("modal");
+      const panel = document.getElementById("modalPanel");
+
+      panel.innerHTML = `
+        <button type="button" class="modal-close" id="closeModalBtn" aria-label="Fermer la fenêtre">✕</button>
+        <div class="m-header">
+          <div class="m-meta">
+            <span class="m-badge">${course.num}</span>
+            <span class="m-badge" style="background:rgba(129,140,248,0.16); color:var(--accent-2);">${course.badge}</span>
+            <span class="m-badge" style="background:rgba(52,211,153,0.15); color:var(--accent-3);">${course.domain}</span>
+          </div>
+          <h2 id="mTitle">${course.title}</h2>
+          <p style="color:var(--text-muted); font-size:1rem;">${course.summary}</p>
+        </div>
+
+        <div class="m-diagram-box">
+          ${course.diagramSvg}
+          <p class="m-diagram-caption">${course.caption}</p>
+        </div>
+
+        <div class="m-sections">
+          ${course.sections.map(sec => `
+            <div class="m-block">
+              <h4>◆ ${sec.title}</h4>
+              <ul>
+                ${sec.items.map(li => `<li>${li}</li>`).join("")}
+              </ul>
+            </div>
+          `).join("")}
+
+          <div class="m-takeaway">
+            <strong>À retenir — Synthèse Lina Ben Amara · Professeure : Mme Dorra Laabidi</strong>
+            ${course.takeaway}
+          </div>
+        </div>
+      `;
+
+      modal.hidden = false;
+      document.body.style.overflow = "hidden";
+      panel.focus();
+
+      document.getElementById("closeModalBtn").addEventListener("click", closeCourseModal);
+    }
+
+    function closeCourseModal() {
+      const modal = document.getElementById("modal");
+      modal.hidden = true;
+      document.body.style.overflow = "";
+    }
+
+    function initModal() {
+      const modal = document.getElementById("modal");
+      modal.querySelector("[data-close]").addEventListener("click", closeCourseModal);
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !modal.hidden) closeCourseModal();
+      });
+    }
+
+    /* --- 13. ANIMATION AU DÉFILEMENT --- */
+    function initRevealObserver() {
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+
+      document.querySelectorAll("[data-reveal]").forEach(el => obs.observe(el));
+    }
+  </script>
+</body>
+</html>
